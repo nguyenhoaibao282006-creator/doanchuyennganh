@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh sách phòng trọ (Bản Bootstrap 5) | Trọ Sinh Viên Đà Nẵng</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bs-primary: #059669;
+      --bs-primary-rgb: 5, 150, 105;
+    }
+  </style>
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-success" href="index.php">🏠 Trọ Sinh Viên Đà Nẵng</a>
+      <div class="ms-auto">
+        <a class="btn btn-outline-success btn-sm" href="danh-sach.php">Xem bản CSS tự viết</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="alert alert-success" role="alert">
+      Đây là trang song song dựng bằng <strong>Bootstrap 5</strong> (Yêu cầu Phần B Bài tập nhóm số 3) dùng lưới <code>container - row - col-*</code> và tùy biến màu <code>--bs-primary</code>.
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <span class="badge text-bg-success mb-2">Liên Chiểu</span>
+            <h2 class="h5 card-title fw-bold">Phòng trọ gác lửng sát ĐH Sư Phạm</h2>
+            <p class="text-success fw-bold fs-5">1.8 triệu/tháng</p>
+            <p class="card-text text-muted small">K459 Tôn Đức Thắng, P. Hòa Khánh Nam • 22m²</p>
+            <a href="chi-tiet.php?id=1" class="btn btn-success btn-sm">Xem chi tiết</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <span class="badge text-bg-success mb-2">Liên Chiểu</span>
+            <h2 class="h5 card-title fw-bold">Studio full nội thất gần ĐH Bách Khoa</h2>
+            <p class="text-success fw-bold fs-5">2.5 triệu/tháng</p>
+            <p class="card-text text-muted small">38 Ngô Thì Nhậm, P. Hòa Khánh Bắc • 28m²</p>
+            <a href="chi-tiet.php?id=2" class="btn btn-success btn-sm">Xem chi tiết</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <span class="badge text-bg-success mb-2">Ngũ Hành Sơn</span>
+            <h2 class="h5 card-title fw-bold">CCMN thang máy gần ĐH Kinh Tế (DUE)</h2>
+            <p class="text-success fw-bold fs-5">3.2 triệu/tháng</p>
+            <p class="card-text text-muted small">85 Bà Huyện Thanh Quan, P. Mỹ An • 32m²</p>
+            <a href="chi-tiet.php?id=3" class="btn btn-success btn-sm">Xem chi tiết</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

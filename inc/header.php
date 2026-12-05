@@ -1,0 +1,103 @@
+<?php
+/**
+ * inc/header.php — Phần đầu trang dùng chung (Logo, Menu, Danh sách hẹn, Tài khoản)
+ * Biến nhận vào: $tieuDe, $trang, $goc (mặc định '')
+ */
+$goc   ??= '';
+$trang ??= '';
+$tieuDe ??= 'Tìm phòng trọ sinh viên Đà Nẵng';
+
+$hen = new App\Services\DanhSachHen();
+$nd  = nguoiDung();
+
+$menu = [
+    'index'      => 'Trang chủ',
+    'danh-sach'  => 'Tìm phòng',
+    'gioi-thieu' => 'Giới thiệu',
+];
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Website tìm kiếm và đặt lịch xem phòng trọ dành cho sinh viên tại TP. Đà Nẵng — Đồ án CNTT ĐH Sư Phạm Đà Nẵng.">
+  <meta name="csrf-token" content="<?= csrfToken() ?>">
+  <title><?= e($tieuDe) ?> | Trọ Sinh Viên Đà Nẵng</title>
+  <link rel="stylesheet" href="<?= e($goc) ?>css/01-bien.css">
+  <link rel="stylesheet" href="<?= e($goc) ?>css/02-chuan-hoa.css">
+  <link rel="stylesheet" href="<?= e($goc) ?>css/03-bo-cuc.css">
+  <link rel="stylesheet" href="<?= e($goc) ?>css/04-thanh-phan.css">
+  <link rel="stylesheet" href="<?= e($goc) ?>css/05-tien-ich.css">
+</head>
+<body class="trang">
+<header class="dau-trang">
+  <div class="bao dau-trang__noi-dung">
+    <a class="logo" href="<?= e($goc) ?>index.php" aria-label="Về trang chủ Trọ Sinh Viên Đà Nẵng">
+      <span class="logo__icon" aria-hidden="true">🏠</span>
+      <span>
+        <span class="logo__ten">Trọ <span>Sinh Viên</span></span>
+        <span class="logo__phu">Đại học Đà Nẵng</span>
+      </span>
+    </a>
+
+    <button type="button" class="nut-menu" id="nut-menu" aria-expanded="false" aria-controls="menu-chinh">
+      ☰ Menu
+    </button>
+
+    <div class="dieu-huong" id="menu-chinh">
+      <nav aria-label="Menu chính">
+        <ul class="menu">
+          <?php foreach ($menu as $tep => $nhan): ?>
+            <li>
+              <a class="menu__link"
+                 href="<?= e($goc . $tep) ?>.php"
+                 <?= $tep === $trang ? 'aria-current="page"' : '' ?>>
+                <?= e($nhan) ?>
+              </a>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      </nav>
+
+      <div class="hanh-dong-header">
+        <?php if (duocDungDanhSachHen($nd)): ?>
+          <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>dat-lich.php" id="nut-dem-hen">
+            📅 Danh sách hẹn (<span id="so-phong-hen"><?= $hen->soMon() ?></span>)
+          </a>
+        <?php endif; ?>
+
+        <?php if ($nd !== null): ?>
+          <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>lich-hen.php">
+            <?= match ($nd['vai_tro']) {
+                'quan_tri' => '📋 Tất cả lịch hẹn',
+                'chu_tro'  => '📋 Lịch hẹn khách đặt',
+                default    => '📋 Lịch hẹn của tôi',
+            } ?>
+          </a>
+          <?php if ($nd['vai_tro'] === 'quan_tri'): ?>
+            <a class="nut nut--tim nut--nho" href="<?= e($goc) ?>quan-tri.php">
+              🛡️ Quản trị
+            </a>
+          <?php elseif ($nd['vai_tro'] === 'chu_tro'): ?>
+            <a class="nut nut--cam nut--nho" href="<?= e($goc) ?>them-phong.php">
+              + Đăng tin
+            </a>
+            <a class="nut nut--tim nut--nho" href="<?= e($goc) ?>quan-tri.php">
+              🏢 Quản lý phòng
+            </a>
+          <?php endif; ?>
+          <span class="chu-nho">Chào, <strong><?= e($nd['ho_ten']) ?></strong></span>
+          <form method="post" action="<?= e($goc) ?>dang-xuat.php" class="form-noi-tuyen">
+            <?= csrfField() ?>
+            <button type="submit" class="nut nut--do nut--nho">Đăng xuất</button>
+          </form>
+        <?php else: ?>
+          <a class="nut nut--chinh nut--nho" href="<?= e($goc) ?>dang-nhap.php">Đăng nhập</a>
+          <a class="nut nut--cam nut--nho" href="<?= e($goc) ?>dang-ky.php">Đăng ký</a>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</header>
+<main>

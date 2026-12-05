@@ -1,0 +1,164 @@
+/* css/05-tien-ich.css — Responsive menu JS progressive enhancement & các lớp tiện ích */
+.khoang-muc {
+  padding-block: 2.5rem;
+}
+
+.tieu-de-muc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tieu-de-muc h2 {
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin-bottom: 0.25rem;
+}
+
+.chu-nho {
+  font-size: 0.82rem;
+  color: var(--chu-nhat);
+}
+
+.chu-do {
+  color: var(--mau-do);
+}
+
+.chu-xanh {
+  color: var(--mau-chinh);
+}
+
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+
+.flex-hang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.form-noi-tuyen {
+  display: inline;
+}
+
+.anh-thu-nho {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.o-nhap--tu-dong {
+  width: auto;
+}
+
+.doan-dai {
+  max-width: 65ch;
+}
+
+/* Trang Giới thiệu */
+.luoi-so-lieu,
+.luoi-truong,
+.luoi-4 {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.so-lieu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+}
+
+.so-lieu__so {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--mau-chinh);
+  line-height: 1.2;
+}
+
+.bieu-tuong {
+  font-size: 1.75rem;
+}
+
+.ds-gach {
+  list-style: disc;
+  padding-left: 1.25rem;
+  color: var(--chu-phu);
+  font-size: 0.88rem;
+}
+
+.ds-gach li + li {
+  margin-top: 0.35rem;
+}
+
+.the-truong {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.the-truong:hover {
+  border-color: var(--mau-chinh);
+  transform: translateY(-3px);
+}
+
+.ds-hoi-dap {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 50rem;
+}
+
+.ds-hoi-dap summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+
+@media (min-width: 768px) {
+  .luoi-truong,
+  .luoi-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .luoi-so-lieu {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Menu thu gọn trên điện thoại (vẫn hiện khi tắt JavaScript) */
+@media (max-width: 767px) {
+  .js .nut-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .js .dieu-huong {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--vien);
+  }
+
+  .js .dieu-huong.mo {
+    display: flex;
+  }
+
+  .js .menu {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

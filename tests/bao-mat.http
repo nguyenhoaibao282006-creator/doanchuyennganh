@@ -1,0 +1,20 @@
+# tests/bao-mat.http — Bộ request kiểm thử phủ định bảo mật (Bài tập nhóm số 7)
+@goc = http://localhost:8000
+
+### 1. Kiểm tra Security Headers ở trang chủ
+HEAD {{goc}}/index.php
+
+### 2. Gửi POST thiếu mã CSRF → 403
+POST {{goc}}/api/dat-lich.php
+Content-Type: application/json
+
+{"id": 1, "sl": 1}
+
+### 3. Đăng xuất bằng GET → 405 Allow: POST
+GET {{goc}}/dang-xuat.php
+
+### 4. Xóa phòng bằng GET → 405 Allow: POST
+GET {{goc}}/xoa-phong.php?id=1
+
+### 5. Tham số dạng mảng → Không lỗi 500
+GET {{goc}}/danh-sach.php?q[]=ao&sx[]=x

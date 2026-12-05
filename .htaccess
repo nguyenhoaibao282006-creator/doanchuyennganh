@@ -1,0 +1,14 @@
+# .htaccess — thư mục gốc dự án (Apache / XAMPP / Laragon)
+# Không liệt kê nội dung thư mục
+Options -Indexes
+
+# Tệp, thư mục ẩn (.env, .git…) — chừa .well-known
+RedirectMatch 404 /\.(?!well-known/)
+
+# Thư mục nội bộ của dự án
+RedirectMatch 404 /(inc|src|vendor|database|logs|storage|tests)(/|$)
+
+# Tệp SQL, log, sao lưu, cấu hình Composer
+<FilesMatch "\.(sql|log|bak|ini|lock|http)$|^composer\.json$">
+    Require all denied
+</FilesMatch>

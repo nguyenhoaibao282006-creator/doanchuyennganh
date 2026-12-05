@@ -1,0 +1,18 @@
+# api.http — Bộ request kiểm thử REST API (Bài tập nhóm số 6)
+# Mở bằng VS Code (extension REST Client), bấm "Send Request" từ trên xuống
+@goc = http://localhost:8000
+
+### 1. Tìm kiếm phòng trọ → 200 {"tong": ..., "du_lieu": [...]}
+GET {{goc}}/api/phong-tro.php?q=Sư Phạm
+
+### 2. Phòng không tồn tại → 404 {"loi": "..."}
+GET {{goc}}/api/phong-tro.php?id=999999
+
+### 3. Tham số id sai kiểu → 400 {"loi": "..."}
+GET {{goc}}/api/phong-tro.php?id=abc
+
+### 4. Xem danh sách hẹn hiện tại → 200
+GET {{goc}}/api/dat-lich.php
+
+### 5. Sai phương thức → 405, header Allow: GET, POST
+DELETE {{goc}}/api/dat-lich.php

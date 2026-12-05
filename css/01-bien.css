@@ -1,0 +1,24 @@
+/* css/01-bien.css — Khai báo biến màu, phông chữ, bo góc, khoảng cách */
+:root {
+  --mau-chinh: #059669;
+  --mau-chinh-nhat: #10b981;
+  --mau-chinh-nen: #ecfdf5;
+  --mau-chinh-vien: #a7f3d0;
+  --mau-cam: #ea580c;
+  --mau-cam-nen: #fff7ed;
+  --mau-tim: #7c3aed;
+  --mau-do: #dc2626;
+  --mau-do-nen: #fef2f2;
+  --chu-chinh: #0f172a;
+  --chu-phu: #475569;
+  --chu-nhat: #64748b;
+  --nen-trang: #ffffff;
+  --nen-phu: #f8fafc;
+  --vien: #e2e8f0;
+  --bo-goc-nho: 0.75rem;
+  --bo-goc: 1rem;
+  --bo-goc-lon: 1.5rem;
+  --khoang-cach: 1rem;
+  --bong: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --bong-nho: 0 1px 3px 0 rgba(15, 23, 42, 0.08);
+}

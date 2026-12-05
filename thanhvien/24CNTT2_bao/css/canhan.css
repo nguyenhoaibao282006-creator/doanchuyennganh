@@ -1,0 +1,10 @@
+/* thanhvien/24CNTT2_bao/css/canhan.css — CSS riêng cho trang cá nhân */
+.ds-ky-nang li {
+  padding: 0.45rem 0.75rem;
+  background-color: var(--nen-phu);
+  border: 1px solid var(--vien);
+  border-radius: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}

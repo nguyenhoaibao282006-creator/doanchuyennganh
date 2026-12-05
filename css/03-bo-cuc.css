@@ -1,0 +1,118 @@
+/* css/03-bo-cuc.css — Bố cục khung trang, Hero, Lưới thẻ phòng, Chi tiết (Mobile-first) */
+.bao {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.trang {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+/* Hero Section */
+.hero {
+  background: linear-gradient(180deg, #ecfdf5 0%, #f0fdf4 45%, #ffffff 100%);
+  padding-block: 2rem 3rem;
+  border-bottom: 1px solid var(--vien);
+}
+
+.hero__luoi {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+.hero__anh-khung {
+  display: none;
+}
+
+/* Lưới phòng trọ */
+.luoi-phong {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+
+/* Lưới 3 cột tính năng / bước */
+.luoi-3 {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+
+/* Lưới 2 cột form / chi tiết */
+.luoi-2 {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+
+/* Footer Grid */
+.chan-trang__luoi {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: 1fr;
+}
+
+/* Breakpoint 1: Máy tính bảng (>= 768px) */
+@media (min-width: 768px) {
+  .bao {
+    padding-inline: 1.5rem;
+  }
+
+  .luoi-phong {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .luoi-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .luoi-2 {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+
+  .chan-trang__luoi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Breakpoint 2: Máy tính để bàn (>= 1024px) */
+@media (min-width: 1024px) {
+  .bao {
+    padding-inline: 2rem;
+  }
+
+  .hero {
+    padding-block: 3.5rem 4rem;
+  }
+
+  .hero__luoi {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3rem;
+  }
+
+  .hero__anh-khung {
+    display: block;
+    position: relative;
+    max-width: 430px;
+    margin-left: auto;
+    border-radius: 2.25rem;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(6, 78, 59, 0.2);
+    aspect-ratio: 4 / 5;
+    background-color: #cbd5e1;
+  }
+
+  .luoi-phong {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .chan-trang__luoi {
+    grid-template-columns: 1.3fr 1fr 1.2fr 1fr;
+  }
+}

@@ -1,0 +1,81 @@
+<?php
+/**
+ * inc/config.php — Nạp đầu tiên ở mọi trang: Composer autoload, .env, lỗi, log, header bảo mật, session & CSRF
+ */
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+$env = Dotenv\Dotenv::createImmutable(dirname(__DIR__));
+$env->load();
+$env->required(['DB_HOST', 'DB_DATABASE', 'DB_USERNAME']);
+
+define('DEBUG', ($_ENV['APP_DEBUG'] ?? '') === 'true');
+
+error_reporting(E_ALL);
+ini_set('display_errors', DEBUG ? '1' : '0');
+ini_set('log_errors', '1');
+ini_set('error_log', __DIR__ . '/../logs/php-error.log');
+
+require_once __DIR__ . '/ham.php';
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/xac-thuc.php';
+require_once __DIR__ . '/csrf.php';
+
+// Header bảo mật gửi kèm mọi trang (CSP không dùng unsafe-inline)
+if (!headers_sent()) {
+    header(
+        "Content-Security-Policy: default-src 'self'; "
+        . "script-src 'self'; "
+        . "style-src 'self'; "
+        . "img-src 'self' https://images.unsplash.com data:; "
+        . "connect-src 'self' https://api.open-meteo.com; "
+        . "object-src 'none'; base-uri 'self'; "
+        . "form-action 'self'; frame-ancestors 'none'"
+    );
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header_remove('X-Powered-By');
+    if (!empty($_SERVER['HTTPS'])) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+}
+
+// Cookie phiên an toàn — đặt TRƯỚC session_start()
+ini_set('session.use_strict_mode', '1');
+session_set_cookie_params([
+    'secure'   => !empty($_SERVER['HTTPS']),
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+session_start();
+
+// 30 phút không hoạt động: bỏ phiên cũ, cấp mã mới
+if (time() - ($_SESSION['hoat_dong'] ?? time()) > 30 * 60) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
+$_SESSION['hoat_dong'] = time();
+
+// Mọi request POST (form hoặc fetch) phải mang mã CSRF đúng
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !csrfHopLe()) {
+    ghiLogBaoMat('csrf_sai', ['trang' => $_SERVER['REQUEST_URI'] ?? '']);
+    $loi = 'Trang đã hết hạn, hãy tải lại trang rồi gửi lại.';
+    if (str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'json')) {
+        traJson(['loi' => $loi], 403);
+    }
+    http_response_code(403);
+    exit($loi);
+}
+
+set_exception_handler(function (Throwable $e) {
+    error_log((string) $e);
+    http_response_code(500);
+    if (str_contains($_SERVER['REQUEST_URI'] ?? '', '/api/')) {
+        traJson(['loi' => 'Lỗi máy chủ'], 500);
+    }
+    if (DEBUG) {
+        echo '<pre>' . e((string) $e) . '</pre>';
+    } else {
+        require __DIR__ . '/../500.php';
+    }
+});

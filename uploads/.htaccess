@@ -1,0 +1,11 @@
+# uploads/.htaccess — chỉ chứa ảnh tải lên
+Options -Indexes
+
+# Không chạy mã: chặn các đuôi tệp thực thi được
+<FilesMatch "\.(php\d?|phtml|phar|cgi|pl|py|sh)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
