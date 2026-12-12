@@ -4,6 +4,7 @@ import { taiJSON } from './api.js';
 const oTim = document.getElementById('o-tim-kiem');
 const khungDs = document.getElementById('khung-danh-sach');
 const thongTinKq = document.getElementById('thong-tin-ket-qua');
+const phanTrang = document.getElementById('khung-phan-trang');
 
 if (oTim && khungDs) {
   let timer = null;
@@ -98,13 +99,19 @@ if (oTim && khungDs) {
       const q = oTim.value.trim();
       const dm = document.getElementById('o-danh-muc')?.value || '';
       const qh = document.getElementById('o-quan')?.value || '';
-      const gia = document.getElementById('o-gia')?.value || '';
+      const truong = document.getElementById('o-truong')?.value || '';
+      const giaTu = document.getElementById('o-gia-tu')?.value || '';
+      const giaDen = document.getElementById('o-gia-den')?.value || '';
+      const dtTu = document.getElementById('o-dien-tich')?.value || '';
       const sx = document.getElementById('o-sap-xep')?.value || 'moi';
 
-      const params = new URLSearchParams({ q, dm, qh, gia, sx });
+      const params = new URLSearchParams({ q, dm, qh, truong, giaTu, giaDen, dtTu, sx });
       try {
         const kq = await taiJSON(`api/phong-tro.php?${params}`);
         khungDs.replaceChildren();
+        if (phanTrang) {
+          phanTrang.hidden = true;
+        }
         if (thongTinKq) {
           thongTinKq.textContent = `Tìm thấy ${kq.tong} phòng trọ phù hợp (tìm nhanh)`;
         }

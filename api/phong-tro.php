@@ -18,18 +18,25 @@ if (isset($_GET['id'])) {
     if ($id === false) {
         traJson(['loi' => 'Tham số id không hợp lệ'], 400);
     }
-    $phong = $kho->timTheoId($id);
+    $phong = $kho->timTheoId($id, true);
     if ($phong === null) {
         traJson(['loi' => 'Không tìm thấy phòng trọ'], 404);
     }
     traJson(['du_lieu' => $phong]);
 }
 
+$duong = ['options' => ['min_range' => 1]];
+$giaTu  = filter_var($_GET['giaTu'] ?? '', FILTER_VALIDATE_INT, $duong);
+$giaDen = filter_var($_GET['giaDen'] ?? ($_GET['gia'] ?? ''), FILTER_VALIDATE_INT, $duong);
+
 $loc = [
-    'q'        => trim(chuoi($_GET['q'] ?? '')),
-    'dm'       => filter_var($_GET['dm'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]),
-    'qh'       => filter_var($_GET['qh'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]),
-    'giaToiDa' => filter_var($_GET['gia'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]),
+    'q'      => trim(chuoi($_GET['q'] ?? '')),
+    'dm'     => filter_var($_GET['dm'] ?? '', FILTER_VALIDATE_INT, $duong),
+    'qh'     => filter_var($_GET['qh'] ?? '', FILTER_VALIDATE_INT, $duong),
+    'truong' => filter_var($_GET['truong'] ?? '', FILTER_VALIDATE_INT, $duong),
+    'giaTu'  => $giaTu,
+    'giaDen' => $giaDen,
+    'dtTu'   => filter_var($_GET['dtTu'] ?? '', FILTER_VALIDATE_FLOAT, ['options' => ['min_range' => 5]]),
 ];
 $sx = chuoi($_GET['sx'] ?? 'moi');
 

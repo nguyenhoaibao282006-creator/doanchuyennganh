@@ -14,6 +14,7 @@ CREATE TABLE nguoi_dung (
   sdt        VARCHAR(20) NULL,
   mat_khau   VARCHAR(255) NOT NULL,
   vai_tro    ENUM('quan_tri', 'chu_tro', 'khach_hang') NOT NULL DEFAULT 'khach_hang',
+  bi_khoa    TINYINT(1) NOT NULL DEFAULT 0,
   ngay_tao   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -56,6 +57,9 @@ CREATE TABLE phong_tro (
   anh             VARCHAR(255) NULL,
   mo_ta           TEXT NULL,
   tien_ich        VARCHAR(255) NULL,
+  trang_thai      ENUM('cho_duyet', 'da_duyet', 'tu_choi') NOT NULL DEFAULT 'da_duyet',
+  ly_do_tu_choi   VARCHAR(500) NULL,
+  luot_xem        INT UNSIGNED NOT NULL DEFAULT 0,
   ngay_tao        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   -- Không ghi ON DELETE: cấm xóa danh mục còn phòng (bắt lỗi 1451)
   FOREIGN KEY (danh_muc_id) REFERENCES danh_muc(id),
@@ -136,4 +140,41 @@ CREATE TABLE tv_luu_but (
   loi_nhan   VARCHAR(500) NOT NULL,
   thoi_gian  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (mssv) REFERENCES thanh_vien(mssv) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 12. Ảnh phụ của phòng trọ (upload nhiều ảnh)
+CREATE TABLE anh_phong (
+  id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  phong_tro_id INT UNSIGNED NOT NULL,
+  duong_dan    VARCHAR(255) NOT NULL,
+  ngay_tao     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (phong_tro_id) REFERENCES phong_tro(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 13. Đánh giá / Bình luận phòng trọ của sinh viên
+CREATE TABLE danh_gia (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  phong_tro_id  INT UNSIGNED NOT NULL,
+  nguoi_dung_id INT UNSIGNED NOT NULL,
+  so_sao        TINYINT UNSIGNED NOT NULL CHECK (so_sao BETWEEN 1 AND 5),
+  noi_dung      VARCHAR(1000) NOT NULL,
+  ngay_tao      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (phong_tro_id) REFERENCES phong_tro(id) ON DELETE CASCADE,
+  FOREIGN KEY (nguoi_dung_id) REFERENCES nguoi_dung(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 14. Phòng yêu thích của sinh viên
+CREATE TABLE yeu_thich (
+  nguoi_dung_id INT UNSIGNED NOT NULL,
+  phong_tro_id  INT UNSIGNED NOT NULL,
+  ngay_tao      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (nguoi_dung_id, phong_tro_id),
+  FOREIGN KEY (nguoi_dung_id) REFERENCES nguoi_dung(id) ON DELETE CASCADE,
+  FOREIGN KEY (phong_tro_id) REFERENCES phong_tro(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 15. Danh mục tiện ích dùng chung
+CREATE TABLE tien_ich (
+  id  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ten VARCHAR(80) NOT NULL UNIQUE
 ) ENGINE=InnoDB;

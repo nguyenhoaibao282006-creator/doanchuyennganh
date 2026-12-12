@@ -40,12 +40,13 @@ if ($id === false) {
 }
 
 $kho   = new KhoPhongTro(db());
-$phong = $kho->timTheoId($id);
+$phong = $kho->timTheoId($id, true);
 if ($phong === null) {
     traJson(['loi' => 'Phòng trọ không tồn tại'], 404);
 }
 
-if ($sl === false || $sl > $phong->soLuongTrong) {
+$daCo = (int) ($hen->tatCa()[$phong->id] ?? 0);
+if ($sl === false || ($daCo + $sl) > $phong->soLuongTrong) {
     traJson(['loi' => 'Số lượng không hợp lệ hoặc vượt quá số phòng còn trống'], 422);
 }
 

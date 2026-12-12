@@ -28,11 +28,22 @@ foreach ($idsDaXem as $id) {
     }
 }
 
+$tbOk  = $_SESSION['flash'] ?? '';
+$tbLoi = $_SESSION['flash_loi'] ?? '';
+unset($_SESSION['flash'], $_SESSION['flash_loi']);
+
 $tieuDe = 'Trang chủ';
 $trang  = 'index';
 $jsTrang = ['js/trang-chu.js'];
 require __DIR__ . '/inc/header.php';
 ?>
+
+<?php if ($tbOk || $tbLoi): ?>
+  <div class="bao mt-2">
+    <?php if ($tbOk): ?><div class="thong-bao thong-bao--ok"><?= e($tbOk) ?></div><?php endif; ?>
+    <?php if ($tbLoi): ?><div class="thong-bao thong-bao--loi"><?= e($tbLoi) ?></div><?php endif; ?>
+  </div>
+<?php endif; ?>
 
 <section class="hero">
   <div class="bao hero__luoi">

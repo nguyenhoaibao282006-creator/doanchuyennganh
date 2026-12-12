@@ -6,10 +6,12 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 $env = Dotenv\Dotenv::createImmutable(dirname(__DIR__));
-$env->load();
+$env->safeLoad();
 $env->required(['DB_HOST', 'DB_DATABASE', 'DB_USERNAME']);
 
-define('DEBUG', ($_ENV['APP_DEBUG'] ?? '') === 'true');
+$laHttps = !empty($_SERVER['HTTPS']) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+
+define('DEBUG', (($_ENV['APP_DEBUG'] ?? getenv('APP_DEBUG')) ?: '') === 'true');
 
 error_reporting(E_ALL);
 ini_set('display_errors', DEBUG ? '1' : '0');
@@ -35,7 +37,7 @@ if (!headers_sent()) {
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header_remove('X-Powered-By');
-    if (!empty($_SERVER['HTTPS'])) {
+    if ($laHttps) {
         header('Strict-Transport-Security: max-age=31536000');
     }
 }
@@ -43,7 +45,7 @@ if (!headers_sent()) {
 // Cookie phiên an toàn — đặt TRƯỚC session_start()
 ini_set('session.use_strict_mode', '1');
 session_set_cookie_params([
-    'secure'   => !empty($_SERVER['HTTPS']),
+    'secure'   => $laHttps,
     'httponly' => true,
     'samesite' => 'Lax',
 ]);

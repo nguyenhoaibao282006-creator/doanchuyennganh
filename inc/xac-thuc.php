@@ -15,10 +15,15 @@ function nguoiDung(): ?array
     if (!is_int($uid) && !ctype_digit((string) $uid)) {
         return null;
     }
-    $st = db()->prepare('SELECT id, email, ho_ten, sdt, vai_tro FROM nguoi_dung WHERE id = ?');
+    $st = db()->prepare('SELECT id, email, ho_ten, sdt, vai_tro, bi_khoa FROM nguoi_dung WHERE id = ?');
     $st->execute([(int) $uid]);
     $row = $st->fetch();
-    $nd = $row ?: null;
+    if (!$row || !empty($row['bi_khoa'])) {
+        dangXuat();
+        $nd = null;
+        return null;
+    }
+    $nd = $row;
     return $nd;
 }
 
@@ -29,10 +34,15 @@ function nguoiDung(): ?array
  *  - khach_hang: sinh viên đi thuê — gom phòng, gửi lịch hẹn, tự hủy lịch đang chờ duyệt
  */
 const MA_TRAN_QUYEN = [
-    'dat_lich_hen'   => ['khach_hang'],
-    'quan_ly_phong'  => ['quan_tri', 'chu_tro'],
-    'xu_ly_lich_hen' => ['quan_tri', 'chu_tro'],
-    'xem_lien_he'    => ['quan_tri'],
+    'dat_lich_hen'       => ['khach_hang'],
+    'yeu_thich'          => ['khach_hang'],
+    'danh_gia'           => ['khach_hang'],
+    'quan_ly_phong'      => ['quan_tri', 'chu_tro'],
+    'xu_ly_lich_hen'     => ['quan_tri', 'chu_tro'],
+    'duyet_phong'        => ['quan_tri'],
+    'quan_ly_nguoi_dung' => ['quan_tri'],
+    'quan_ly_danh_muc'   => ['quan_tri'],
+    'xem_lien_he'        => ['quan_tri'],
 ];
 
 function coQuyen(string $chucNang, ?array $nd = null): bool

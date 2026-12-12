@@ -4,10 +4,10 @@ SET NAMES utf8mb4;
 USE ltweb_nhom05;
 
 INSERT INTO nguoi_dung (id, email, ho_ten, sdt, mat_khau, vai_tro) VALUES
-(1, 'admin@ued.vn', 'Quản trị viên (ThS. Quốc Vinh)', '0905999888', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'quan_tri'),
+(1, 'admin@ued.vn', 'Quản trị viên', '0905999888', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'quan_tri'),
 (2, 'lan@ued.vn', 'Nguyễn Thị Lan', '0905111222', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'khach_hang'),
 (3, 'an@ued.vn', 'Nguyễn Hoài Bảo', '0905123456', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'khach_hang'),
-(4, 'maihuong@ued.vn', 'Cô Mai Hương (Chủ trọ)', '0912345678', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'chu_tro');
+(4, 'nguyenhoaibao@gmail.com', 'Nguyễn Hoài Bảo', '0799860146', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'chu_tro');
 
 INSERT INTO danh_muc (id, ten, slug) VALUES
 (1, 'Phòng trọ tự quản', 'phong-tro'),
@@ -98,6 +98,11 @@ INSERT INTO lien_he (ho_ten, email, sdt, noi_dung, anh) VALUES
 -- Phần B: Thành viên & Sổ lưu bút
 INSERT INTO thanh_vien (mssv, ho_ten, lop, nguoi_dung_id) VALUES
 ('24CNTT2001', 'Nguyễn Hoài Bảo', '24CNTT2', 3);
+
+INSERT INTO tien_ich (ten) VALUES
+('WC riêng'), ('Có gác lửng'), ('Wifi miễn phí'), ('Máy lạnh'),
+('Máy giặt'), ('Ban công'), ('Bếp riêng'), ('Giờ tự do'),
+('Không chung chủ'), ('Có chỗ để xe'), ('Khóa vân tay'), ('Thang máy');
 
 INSERT INTO tv_luu_but (mssv, ten_khach, loi_nhan) VALUES
 ('24CNTT2001', 'ThS. Nguyễn Trần Quốc Vinh', 'Giao diện website tìm trọ Đà Nẵng rất trực quan và hữu ích cho sinh viên!'),

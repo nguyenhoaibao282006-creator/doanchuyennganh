@@ -22,7 +22,7 @@ Mở trình duyệt tại: `http://localhost:8000`
 ## Tài khoản thử (Mật khẩu chung: `matkhau123`)
 - **Quản trị viên (`quan_tri`):** `admin@ued.vn` — truy cập `quan-tri.php`
 - **Sinh viên (`khach_hang`):** `an@ued.vn` (Nguyễn Hoài Bảo), `lan@ued.vn` (Nguyễn Thị Lan)
-- **Chủ trọ (`chu_tro`):** `maihuong@ued.vn`
+- **Chủ trọ (`chu_tro`):** `nguyenhoaibao@gmail.com`
 
 ## Bảng Chức năng – URL – Tệp PHP
 | STT | Chức năng | URL | Tệp PHP |

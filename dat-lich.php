@@ -22,9 +22,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($hanhDong === 'them' || $hanhDong === 'cap_nhat') {
         $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $sl = filter_var($_POST['sl'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 10]]);
-        $phong = $id ? $kho->timTheoId($id) : null;
+        $phong = $id ? $kho->timTheoId($id, true) : null;
+        $daCo  = $phong ? (int) ($hen->tatCa()[$phong->id] ?? 0) : 0;
+        $tongSl = $hanhDong === 'them' ? ($daCo + ($sl ?: 0)) : ($sl ?: 0);
 
-        if ($phong === null || $sl === false || $sl > $phong->soLuongTrong) {
+        if ($phong === null || $sl === false || $tongSl > $phong->soLuongTrong) {
             $_SESSION['flash_loi'] = 'Số lượng phòng không hợp lệ hoặc vượt quá số phòng còn trống.';
         } else {
             if ($hanhDong === 'them') {
@@ -77,8 +79,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!preg_match('/^0\d{8,10}$/', $sdt)) {
             $loiDat['sdt_khach'] = 'Số điện thoại bắt đầu bằng 0 (9 – 11 chữ số).';
         }
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $ngay)) {
-            $loiDat['ngay_hen'] = 'Ngày hẹn không đúng định dạng YYYY-MM-DD.';
+        $dtHen  = DateTimeImmutable::createFromFormat('!Y-m-d', $ngay);
+        $homNay = new DateTimeImmutable('today');
+        if (!$dtHen || $dtHen->format('Y-m-d') !== $ngay) {
+            $loiDat['ngay_hen'] = 'Ngày hẹn không hợp lệ.';
+        } elseif ($dtHen < $homNay) {
+            $loiDat['ngay_hen'] = 'Ngày hẹn phải từ hôm nay trở đi.';
+        }
+        if (!in_array($gio, ['08:30', '09:30', '14:00', '15:30', '17:00'], true)) {
+            $loiDat['gio_hen'] = 'Khung giờ hẹn không hợp lệ.';
+        }
+        if (mb_strlen($ghiChu) > 500) {
+            $loiDat['ghi_chu'] = 'Ghi chú tối đa 500 ký tự.';
         }
 
         if (!$loiDat) {
@@ -252,6 +264,7 @@ require __DIR__ . '/inc/header.php';
             <div class="nhom-o">
               <label for="ngay_hen">Ngày muốn đến xem *</label>
               <input class="o-nhap" type="date" id="ngay_hen" name="ngay_hen"
+                     min="<?= date('Y-m-d') ?>"
                      value="<?= e($_POST['ngay_hen'] ?? date('Y-m-d', strtotime('+1 day'))) ?>" required>
               <?php if (isset($loiDat['ngay_hen'])): ?>
                 <span class="loi-o"><?= e($loiDat['ngay_hen']) ?></span>

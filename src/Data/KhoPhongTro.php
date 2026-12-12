@@ -1,6 +1,6 @@
 <?php
 /**
- * src/Data/KhoPhongTro.php — Lớp truy cập dữ liệu Phòng trọ qua PDO (mọi câu SQL nằm ở đây)
+ * src/Data/KhoPhongTro.php — Lớp truy cập dữ liệu Phòng trọ qua PDO
  */
 
 namespace App\Data;
@@ -19,32 +19,32 @@ class KhoPhongTro
 
     public function __construct(private PDO $db) {}
 
-    public function tatCa(int $gioiHan = 50): array
+    public function tatCa(int $gioiHan = 50, bool $chiDaDuyet = true): array
     {
-        $st = $this->db->prepare(self::BASE_SELECT . ' ORDER BY p.id DESC LIMIT ?');
+        $where = $chiDaDuyet ? " WHERE p.trang_thai = 'da_duyet'" : '';
+        $st = $this->db->prepare(self::BASE_SELECT . $where . ' ORDER BY p.id DESC LIMIT ?');
         $st->execute([$gioiHan]);
         return array_map(fn($d) => PhongTro::tuMang($d), $st->fetchAll());
     }
 
-    public function timTheoId(int $id): ?PhongTro
+    public function timTheoId(int $id, bool $chiDaDuyet = false): ?PhongTro
     {
-        $st = $this->db->prepare(self::BASE_SELECT . ' WHERE p.id = ?');
+        $where = $chiDaDuyet ? " WHERE p.id = ? AND p.trang_thai = 'da_duyet'" : ' WHERE p.id = ?';
+        $st = $this->db->prepare(self::BASE_SELECT . $where);
         $st->execute([$id]);
         $row = $st->fetch();
         return $row ? PhongTro::tuMang($row) : null;
     }
 
-    /**
-     * Lấy nhiều phòng chỉ bằng 1 câu SQL WHERE id IN (?, ...) — tránh lỗi N+1
-     */
-    public function timNhieuId(array $ids): array
+    public function timNhieuId(array $ids, bool $chiDaDuyet = true): array
     {
         $sach = array_values(array_unique(array_filter(array_map('intval', $ids), fn($x) => $x > 0)));
         if (!$sach) {
             return [];
         }
         $dau = implode(',', array_fill(0, count($sach), '?'));
-        $st = $this->db->prepare(self::BASE_SELECT . " WHERE p.id IN ($dau)");
+        $extra = $chiDaDuyet ? " AND p.trang_thai = 'da_duyet'" : '';
+        $st = $this->db->prepare(self::BASE_SELECT . " WHERE p.id IN ($dau)$extra");
         $st->execute($sach);
         $ketQua = [];
         foreach ($st->fetchAll() as $row) {
@@ -57,7 +57,7 @@ class KhoPhongTro
     public function cungDanhMuc(int $danhMucId, int $truId, int $soLuong = 4): array
     {
         $st = $this->db->prepare(
-            self::BASE_SELECT . ' WHERE p.danh_muc_id = ? AND p.id <> ? ORDER BY p.id DESC LIMIT ?'
+            self::BASE_SELECT . " WHERE p.danh_muc_id = ? AND p.id <> ? AND p.trang_thai = 'da_duyet' ORDER BY p.id DESC LIMIT ?"
         );
         $st->execute([$danhMucId, $truId, $soLuong]);
         return array_map(fn($d) => PhongTro::tuMang($d), $st->fetchAll());
@@ -68,9 +68,17 @@ class KhoPhongTro
         $dk = [];
         $ts = [];
 
+        if (empty($loc['tat_ca_trang_thai'])) {
+            $tt = $loc['trang_thai'] ?? 'da_duyet';
+            if (in_array($tt, ['cho_duyet', 'da_duyet', 'tu_choi'], true)) {
+                $dk[] = 'p.trang_thai = ?';
+                $ts[] = $tt;
+            }
+        }
         if (($loc['q'] ?? '') !== '') {
-            $dk[] = '(p.tieu_de LIKE ? OR p.dia_chi LIKE ?)';
+            $dk[] = '(p.tieu_de LIKE ? OR p.dia_chi LIKE ? OR qh.ten LIKE ?)';
             $tu = '%' . addcslashes($loc['q'], '%_\\') . '%';
+            $ts[] = $tu;
             $ts[] = $tu;
             $ts[] = $tu;
         }
@@ -82,9 +90,32 @@ class KhoPhongTro
             $dk[] = 'p.quan_huyen_id = ?';
             $ts[] = (int) $loc['qh'];
         }
-        if (!empty($loc['giaToiDa'])) {
+        if (!empty($loc['giaTu'])) {
+            $dk[] = 'p.gia >= ?';
+            $ts[] = (int) $loc['giaTu'];
+        }
+        $giaDen = $loc['giaDen'] ?? $loc['giaToiDa'] ?? null;
+        if (!empty($giaDen)) {
             $dk[] = 'p.gia <= ?';
-            $ts[] = (int) $loc['giaToiDa'];
+            $ts[] = (int) $giaDen;
+        }
+        if (!empty($loc['dtTu'])) {
+            $dk[] = 'p.dien_tich >= ?';
+            $ts[] = (float) $loc['dtTu'];
+        }
+        if (!empty($loc['truong'])) {
+            $dk[] = 'EXISTS (SELECT 1 FROM phong_truong pt WHERE pt.phong_tro_id = p.id AND pt.truong_dh_id = ?)';
+            $ts[] = (int) $loc['truong'];
+        }
+        if (!empty($loc['ti'])) {
+            $dsTi = is_array($loc['ti']) ? $loc['ti'] : [$loc['ti']];
+            foreach ($dsTi as $ti) {
+                $ti = trim((string) $ti);
+                if ($ti !== '') {
+                    $dk[] = 'p.tien_ich LIKE ?';
+                    $ts[] = '%' . addcslashes($ti, '%_\\') . '%';
+                }
+            }
         }
         if (!empty($loc['nguoi_dung_id'])) {
             $dk[] = 'p.nguoi_dung_id = ?';
@@ -98,7 +129,9 @@ class KhoPhongTro
     public function dem(array $loc): int
     {
         [$where, $ts] = $this->dieuKien($loc);
-        $st = $this->db->prepare("SELECT COUNT(*) FROM phong_tro p $where");
+        $st = $this->db->prepare(
+            "SELECT COUNT(*) FROM phong_tro p JOIN quan_huyen qh ON p.quan_huyen_id = qh.id $where"
+        );
         $st->execute($ts);
         return (int) $st->fetchColumn();
     }
@@ -110,6 +143,7 @@ class KhoPhongTro
             'gia-tang' => 'p.gia ASC, p.id DESC',
             'gia-giam' => 'p.gia DESC, p.id DESC',
             'ten'      => 'p.tieu_de ASC, p.id DESC',
+            'xem-nhieu'=> 'p.luot_xem DESC, p.id DESC',
             default    => 'p.id DESC',
         };
         $st = $this->db->prepare(

@@ -68,6 +68,11 @@ $menu = [
         <?php endif; ?>
 
         <?php if ($nd !== null): ?>
+          <?php if (coQuyen('yeu_thich', $nd)): ?>
+            <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>yeu-thich.php">
+              ❤️ Yêu thích
+            </a>
+          <?php endif; ?>
           <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>lich-hen.php">
             <?= match ($nd['vai_tro']) {
                 'quan_tri' => '📋 Tất cả lịch hẹn',
@@ -79,6 +84,9 @@ $menu = [
             <a class="nut nut--tim nut--nho" href="<?= e($goc) ?>quan-tri.php">
               🛡️ Quản trị
             </a>
+            <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>danh-muc.php">
+              ⚙️ Danh mục
+            </a>
           <?php elseif ($nd['vai_tro'] === 'chu_tro'): ?>
             <a class="nut nut--cam nut--nho" href="<?= e($goc) ?>them-phong.php">
               + Đăng tin
@@ -87,7 +95,9 @@ $menu = [
               🏢 Quản lý phòng
             </a>
           <?php endif; ?>
-          <span class="chu-nho">Chào, <strong><?= e($nd['ho_ten']) ?></strong></span>
+          <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>ho-so.php">
+            👤 <?= e($nd['ho_ten']) ?>
+          </a>
           <form method="post" action="<?= e($goc) ?>dang-xuat.php" class="form-noi-tuyen">
             <?= csrfField() ?>
             <button type="submit" class="nut nut--do nut--nho">Đăng xuất</button>

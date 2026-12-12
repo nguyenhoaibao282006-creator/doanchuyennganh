@@ -37,29 +37,14 @@ document.querySelectorAll('form[data-xac-nhan]').forEach((form) => {
   });
 });
 
-// Yêu thích bằng localStorage ở trang chi tiết
-const nutYeuThich = document.getElementById('nut-luu-yeu-thich');
-if (nutYeuThich) {
-  const roomId = Number(nutYeuThich.dataset.id);
-  const KEY = 'phong_yeu_thich_dn';
-  const docDs = () => {
-    try {
-      return JSON.parse(localStorage.getItem(KEY) || '[]');
-    } catch {
-      return [];
-    }
-  };
-  const capNhatNhan = () => {
-    const ds = docDs();
-    nutYeuThich.textContent = ds.includes(roomId)
-      ? '💖 Đã lưu vào yêu thích (Bấm để bỏ)'
-      : '❤️ Lưu vào yêu thích (Trình duyệt)';
-  };
-  capNhatNhan();
-  nutYeuThich.addEventListener('click', () => {
-    const ds = docDs();
-    const moi = ds.includes(roomId) ? ds.filter((x) => x !== roomId) : [...ds, roomId];
-    localStorage.setItem(KEY, JSON.stringify(moi));
-    capNhatNhan();
+// Chuyển ảnh chính trong gallery trang chi tiết phòng
+const anhChinh = document.getElementById('anh-chinh-phong');
+if (anhChinh) {
+  document.querySelectorAll('.nut-chon-anh').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.src) {
+        anhChinh.src = btn.dataset.src;
+      }
+    });
   });
 }

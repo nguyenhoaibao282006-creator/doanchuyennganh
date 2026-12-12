@@ -98,7 +98,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : 'Không thể cập nhật lịch hẹn. Vui lòng thử lại.';
         }
     }
-    header('Location: lich-hen.php?id=' . $id);
+    $quayVe = chuoi($_POST['quay_ve'] ?? '');
+    if ($quayVe === 'quan-tri') {
+        header('Location: quan-tri.php#lich-hen-sinh-vien');
+    } else {
+        header('Location: lich-hen.php?id=' . $id);
+    }
     exit;
 }
 
@@ -131,10 +136,13 @@ if ($idXem) {
 }
 
 // Danh sách lịch hẹn theo vai trò
-$chonDs = 'SELECT lh.*, COUNT(ct.phong_tro_id) AS so_phong, COALESCE(SUM(ct.don_gia * ct.so_luong), 0) AS tong_gia
-           FROM lich_hen lh ';
+$chonDs = "SELECT lh.*, COUNT(ct.phong_tro_id) AS so_phong,
+                  COALESCE(SUM(ct.don_gia * ct.so_luong), 0) AS tong_gia,
+                  GROUP_CONCAT(p.tieu_de SEPARATOR ' • ') AS ten_phong
+           FROM lich_hen lh ";
 if ($laAdmin) {
     $st = db()->prepare($chonDs . 'LEFT JOIN chi_tiet_lich_hen ct ON lh.id = ct.lich_hen_id
+                                   LEFT JOIN phong_tro p ON p.id = ct.phong_tro_id
                                    GROUP BY lh.id ORDER BY lh.id DESC');
     $st->execute();
 } elseif ($laChuTro) {
@@ -145,6 +153,7 @@ if ($laAdmin) {
     $st->execute([$nd['id']]);
 } else {
     $st = db()->prepare($chonDs . 'LEFT JOIN chi_tiet_lich_hen ct ON lh.id = ct.lich_hen_id
+                                   LEFT JOIN phong_tro p ON p.id = ct.phong_tro_id
                                    WHERE lh.nguoi_dung_id = ?
                                    GROUP BY lh.id ORDER BY lh.id DESC');
     $st->execute([$nd['id']]);
@@ -257,12 +266,25 @@ require __DIR__ . '/inc/header.php';
               <td>
                 <?= e($lh['ho_ten_khach']) ?>
                 <?php if ($coTheXuLy): ?><div class="chu-nho"><?= e($lh['sdt_khach']) ?></div><?php endif; ?>
+                <?php if (!empty($lh['ten_phong'])): ?><div class="chu-nho">🏠 <?= e($lh['ten_phong']) ?></div><?php endif; ?>
               </td>
               <td><?= e($lh['ngay_hen']) ?> (<?= e($lh['gio_hen']) ?>)</td>
               <td><?= (int) $lh['so_phong'] ?></td>
               <td><?= number_format((int) $lh['tong_gia'], 0, ',', '.') ?> đ</td>
               <td><span class="nhan <?= $lh['trang_thai'] === 'da_huy' ? 'nhan--do' : 'nhan--xanh' ?>"><?= e($trangThaiChoPhep[$lh['trang_thai']] ?? $lh['trang_thai']) ?></span></td>
-              <td><a class="nut nut--vien nut--nho" href="lich-hen.php?id=<?= (int) $lh['id'] ?>">Xem</a></td>
+              <td>
+                <div class="flex-hang">
+                  <a class="nut nut--vien nut--nho" href="lich-hen.php?id=<?= (int) $lh['id'] ?>">Xem</a>
+                  <?php if ($coTheXuLy && $lh['trang_thai'] === 'cho_duyet'): ?>
+                    <form method="post" action="lich-hen.php">
+                      <?= csrfField() ?>
+                      <input type="hidden" name="id" value="<?= (int) $lh['id'] ?>">
+                      <input type="hidden" name="trang_thai" value="da_xac_nhan">
+                      <button type="submit" class="nut nut--chinh nut--nho">✓ Xác nhận</button>
+                    </form>
+                  <?php endif; ?>
+                </div>
+              </td>
             </tr>
           <?php endforeach; ?>
         <?php endif; ?>

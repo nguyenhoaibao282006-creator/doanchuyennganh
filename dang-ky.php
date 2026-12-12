@@ -17,18 +17,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $du['email']  = mb_strtolower(trim(chuoi($_POST['email'] ?? '')));
     $du['sdt']    = trim(chuoi($_POST['sdt'] ?? ''));
     $mk           = chuoi($_POST['mat_khau'] ?? '');
+    $mk2          = chuoi($_POST['xac_nhan_mk'] ?? '');
 
     if (mb_strlen($du['ho_ten']) < 2 || mb_strlen($du['ho_ten']) > 100) {
         $loi['ho_ten'] = 'Họ tên từ 2 – 100 ký tự.';
     }
-    if (!filter_var($du['email'], FILTER_VALIDATE_EMAIL)) {
-        $loi['email'] = 'Email không đúng định dạng.';
+    if (!filter_var($du['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($du['email']) > 150) {
+        $loi['email'] = 'Email không đúng định dạng hoặc quá dài.';
     }
     if (!preg_match('/^0\d{8,10}$/', $du['sdt'])) {
         $loi['sdt'] = 'Số điện thoại không hợp lệ (bắt đầu bằng 0, 9–11 số).';
     }
     if (mb_strlen($mk) < 8) {
         $loi['mat_khau'] = 'Mật khẩu phải có ít nhất 8 ký tự.';
+    }
+    if ($mk !== $mk2) {
+        $loi['xac_nhan_mk'] = 'Mật khẩu xác nhận không khớp.';
     }
 
     if (!$loi) {
@@ -93,6 +97,12 @@ require __DIR__ . '/inc/header.php';
         <label for="mat_khau">Mật khẩu (tối thiểu 8 ký tự) *</label>
         <input class="o-nhap" type="password" id="mat_khau" name="mat_khau" minlength="8" required>
         <?php if (isset($loi['mat_khau'])): ?><span class="loi-o"><?= e($loi['mat_khau']) ?></span><?php endif; ?>
+      </div>
+
+      <div class="nhom-o">
+        <label for="xac_nhan_mk">Xác nhận mật khẩu *</label>
+        <input class="o-nhap" type="password" id="xac_nhan_mk" name="xac_nhan_mk" minlength="8" required>
+        <?php if (isset($loi['xac_nhan_mk'])): ?><span class="loi-o"><?= e($loi['xac_nhan_mk']) ?></span><?php endif; ?>
       </div>
 
       <button type="submit" class="nut nut--chinh">Đăng ký ngay</button>
