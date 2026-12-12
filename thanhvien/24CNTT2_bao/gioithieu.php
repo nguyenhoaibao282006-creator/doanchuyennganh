@@ -93,7 +93,7 @@ require __DIR__ . '/../../inc/header.php';
 
 <section class="bao khoang-muc">
   <p class="mb-2">
-    <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>gioi-thieu.php">← Quay lại Giới thiệu nhóm</a>
+    <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>gioi-thieu.php">← Quay lại Giới thiệu</a>
   </p>
 
   <div class="luoi-2">

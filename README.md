@@ -1,4 +1,4 @@
-# Website Tìm kiếm & Đặt lịch Phòng trọ Sinh viên Đà Nẵng (Nhóm 05)
+# Website Tìm kiếm & Đặt lịch Phòng trọ Sinh viên Đà Nẵng — Nguyễn Hoài Bảo
 
 Đồ án học phần **Thiết kế và Lập trình Web** — Khoa Toán – Tin, Trường Đại học Sư Phạm – Đại học Đà Nẵng.
 

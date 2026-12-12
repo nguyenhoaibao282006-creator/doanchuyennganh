@@ -49,7 +49,7 @@ $goc ??= '';
     </div>
 
     <div class="chan-trang__ban-quyen">
-      <span>© 2026 Trọ Sinh Viên Đà Nẵng — Nhóm 05 (Khoa Toán – Tin, ĐH Sư Phạm ĐN)</span>
+      <span>© 2026 Trọ Sinh Viên Đà Nẵng — Nguyễn Hoài Bảo (Khoa Toán – Tin, ĐH Sư Phạm ĐN)</span>
       <span>PHP 8.3 &amp; MySQL PDO • Bảo mật CSRF / CSP / HttpOnly</span>
     </div>
   </div>
