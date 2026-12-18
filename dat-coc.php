@@ -15,8 +15,8 @@ $coTheDuyet = coQuyen('xu_ly_dat_coc', $nd);
 
 $trangThaiCoc = [
     'cho_thanh_toan'  => ['Chờ thanh toán QR', 'nhan--cam'],
-    'da_chuyen_khoan' => ['Đã chuyển khoản (chờ xác nhận)', 'nhan--xac-thuc'],
-    'da_xac_nhan'     => ['Đã xác nhận giữ phòng', 'nhan--xanh'],
+    'da_chuyen_khoan' => ['✓ Đặt cọc thành công (chờ chủ trọ đối soát)', 'nhan--xanh'],
+    'da_xac_nhan'     => ['✓ Đặt cọc thành công', 'nhan--xanh'],
     'da_huy'          => ['Đã hủy', 'nhan--do'],
 ];
 
@@ -94,16 +94,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->beginTransaction();
             try {
                 $pdo->prepare('UPDATE dat_coc SET trang_thai = ? WHERE id = ?')->execute([$ttMoi, $cid]);
-                if ($ttMoi === 'da_xac_nhan') {
+                if (($ttMoi === 'da_chuyen_khoan' && $gd['trang_thai'] === 'cho_thanh_toan')
+                    || ($ttMoi === 'da_xac_nhan' && $gd['trang_thai'] === 'cho_thanh_toan')) {
                     $pdo->prepare(
                         "UPDATE phong_tro
                          SET tinh_trang_thue = 'da_coc',
                              so_luong_trong = IF(so_luong_trong > 0, so_luong_trong - 1, 0)
                          WHERE id = ?"
                     )->execute([$gd['phong_tro_id']]);
+                } elseif ($ttMoi === 'da_huy' && $gd['trang_thai'] === 'da_chuyen_khoan') {
+                    $pdo->prepare(
+                        "UPDATE phong_tro
+                         SET tinh_trang_thue = 'con_trong',
+                             so_luong_trong = so_luong_trong + 1
+                         WHERE id = ?"
+                    )->execute([$gd['phong_tro_id']]);
                 }
                 $pdo->commit();
-                $_SESSION['flash'] = 'Đã cập nhật trạng thái đặt cọc thành công!';
+                $_SESSION['flash'] = in_array($ttMoi, ['da_chuyen_khoan', 'da_xac_nhan'], true)
+                    ? '🎉 Đặt cọc thành công! Phòng đã được giữ cho bạn.'
+                    : 'Đã hủy giao dịch đặt cọc.';
             } catch (Throwable $e) {
                 $pdo->rollBack();
                 throw $e;
@@ -172,7 +182,7 @@ require __DIR__ . '/inc/header.php';
   <?php if ($chiTiet): ?>
     <?php
     [$nhanTt, $lopTt] = $trangThaiCoc[$chiTiet['trang_thai']] ?? [$chiTiet['trang_thai'], 'nhan--xanh'];
-    $urlQr = 'https://img.vietqr.io/image/MB-0799860146-compact2.png?' . http_build_query([
+    $urlQr = 'https://img.vietqr.io/image/MB-0901150871-compact2.png?' . http_build_query([
         'amount'      => (int) $chiTiet['so_tien'],
         'addInfo'     => $chiTiet['ma_giao_dich'],
         'accountName' => 'NGUYEN HOAI BAO',
@@ -187,7 +197,7 @@ require __DIR__ . '/inc/header.php';
           <p class="chu-nho">Địa chỉ: <?= e($chiTiet['dia_chi']) ?></p>
           <p class="mt-1">Sinh viên: <strong><?= e($chiTiet['ten_sv']) ?></strong> (<?= e($chiTiet['sdt_sv']) ?>)</p>
           <p>Số tiền đặt cọc: <strong class="chu-xanh"><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong></p>
-          <p>Phương thức: <strong><?= $chiTiet['phuong_thuc'] === 'momo' ? 'Ví MoMo (0901150871)' : 'Chuyển khoản ngân hàng VietQR (0799860146)' ?></strong></p>
+          <p>Phương thức: <strong><?= $chiTiet['phuong_thuc'] === 'momo' ? 'Ví MoMo (0901150871)' : 'Chuyển khoản MB Bank – STK: 0901150871 (NGUYEN HOAI BAO)' ?></strong></p>
           <?php if ($chiTiet['ghi_chu']): ?>
             <p class="chu-nho">Ghi chú: <?= e($chiTiet['ghi_chu']) ?></p>
           <?php endif; ?>
@@ -228,16 +238,30 @@ require __DIR__ . '/inc/header.php';
         </div>
 
         <div class="hop" style="text-align:center">
-          <h3>Quét mã QR để đặt cọc</h3>
-          <?php if ($chiTiet['phuong_thuc'] === 'vietqr'): ?>
-            <img src="<?= e($urlQr) ?>" alt="Mã VietQR đặt cọc" style="max-width:260px;margin:0.75rem auto;border-radius:0.75rem">
-            <p class="chu-nho">Nội dung chuyển khoản: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
+          <?php if (in_array($chiTiet['trang_thai'], ['da_chuyen_khoan', 'da_xac_nhan'], true)): ?>
+            <div class="thong-bao thong-bao--ok mt-2">
+              <h3 class="chu-xanh">🎉 ĐẶT CỌC THÀNH CÔNG</h3>
+              <p class="mt-1">Giao dịch <strong><?= e($chiTiet['ma_giao_dich']) ?></strong> với số tiền <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong> đã được ghi nhận.</p>
+              <p class="chu-nho mt-1">Phòng trọ đã chuyển sang trạng thái <strong>Đã đặt cọc</strong> để giữ chỗ cho bạn.</p>
+            </div>
+          <?php elseif ($chiTiet['trang_thai'] === 'da_huy'): ?>
+            <div class="thong-bao thong-bao--loi mt-2">
+              <h3>Giao dịch đã bị hủy</h3>
+            </div>
           <?php else: ?>
-            <p class="mt-2">Chuyển khoản Ví <strong>MoMo</strong> tới số:</p>
-            <p class="the-phong__gia">0901 150 871</p>
-            <p class="chu-nho">Chủ tài khoản: <strong>Nguyễn Hoài Bảo</strong></p>
-            <p class="chu-nho">Số tiền: <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong></p>
-            <p class="chu-nho">Lời nhắn: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
+            <h3>Quét mã QR để đặt cọc</h3>
+            <?php if ($chiTiet['phuong_thuc'] === 'vietqr'): ?>
+              <img src="<?= e($urlQr) ?>" alt="Mã VietQR MB Bank 0901150871" style="max-width:260px;margin:0.75rem auto;border-radius:0.75rem">
+              <p class="chu-nho">Ngân hàng: <strong>MB Bank</strong> • STK: <strong>0901150871</strong></p>
+              <p class="chu-nho">Chủ TK: <strong>NGUYEN HOAI BAO</strong></p>
+              <p class="chu-nho">Nội dung CK: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
+            <?php else: ?>
+              <p class="mt-2">Chuyển khoản Ví <strong>MoMo</strong> tới số:</p>
+              <p class="the-phong__gia">0901 150 871</p>
+              <p class="chu-nho">Chủ tài khoản: <strong>Nguyễn Hoài Bảo</strong></p>
+              <p class="chu-nho">Số tiền: <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong></p>
+              <p class="chu-nho">Lời nhắn: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
+            <?php endif; ?>
           <?php endif; ?>
         </div>
       </div>

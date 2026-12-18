@@ -223,8 +223,8 @@ $nhanLichHen = [
 ];
 $nhanDatCoc = [
     'cho_thanh_toan'  => ['Chờ thanh toán', 'nhan--cam'],
-    'da_chuyen_khoan' => ['Đã chuyển khoản', 'nhan--xac-thuc'],
-    'da_xac_nhan'     => ['Đã xác nhận cọc', 'nhan--xanh'],
+    'da_chuyen_khoan' => ['✓ Đặt cọc thành công (chờ đối soát)', 'nhan--xanh'],
+    'da_xac_nhan'     => ['✓ Đặt cọc thành công', 'nhan--xanh'],
     'da_huy'          => ['Đã hủy', 'nhan--do'],
 ];
 
