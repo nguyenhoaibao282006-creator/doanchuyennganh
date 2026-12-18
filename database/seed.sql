@@ -3,7 +3,7 @@ SET NAMES utf8mb4;
 USE ltweb_nhom05;
 
 INSERT INTO nguoi_dung (id, email, ho_ten, sdt, mat_khau, vai_tro) VALUES
-(1ltweb_nhom05, 'admin@ued.vn', 'Quản trị viên', '0905999888', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'quan_tri'),
+(1, 'admin@ued.vn', 'Quản trị viên', '0905999888', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'quan_tri'),
 (2, 'lan@ued.vn', 'Nguyễn Thị Lan', '0905111222', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'khach_hang'),
 (3, 'an@ued.vn', 'Nguyễn Hoài Bảo', '0905123456', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'khach_hang'),
 (4, 'nguyenhoaibao@gmail.com', 'Nguyễn Hoài Bảo', '0799860146', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'chu_tro');
