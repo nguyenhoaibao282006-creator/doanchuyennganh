@@ -1,21 +1,23 @@
--- database/nang-cap-v2.sql — Chạy 1 lần trên Aiven/MySQL nếu đã import schema cũ trước đó
+-- database/nang-cap-v2.sql — Chạy 1 lần trên Aiven MySQL 8.4 (nếu bạn đã nạp bản cũ trước đó)
+-- Nếu muốn làm mới hoàn toàn, hãy chạy lại database/schema.sql rồi database/seed.sql.
 SET NAMES utf8mb4;
+USE ltweb_nhom05;
 
 ALTER TABLE truong_dh
-  ADD COLUMN IF NOT EXISTS vi_do DECIMAL(10,7) NULL,
-  ADD COLUMN IF NOT EXISTS kinh_do DECIMAL(10,7) NULL;
+  ADD COLUMN vi_do DECIMAL(10,7) NULL,
+  ADD COLUMN kinh_do DECIMAL(10,7) NULL;
 
 ALTER TABLE phong_tro
-  ADD COLUMN IF NOT EXISTS tien_coc INT UNSIGNED NOT NULL DEFAULT 1000000 AFTER gia,
-  ADD COLUMN IF NOT EXISTS vi_do DECIMAL(10,7) NULL AFTER dia_chi,
-  ADD COLUMN IF NOT EXISTS kinh_do DECIMAL(10,7) NULL AFTER vi_do,
-  ADD COLUMN IF NOT EXISTS phi_wifi INT UNSIGNED NOT NULL DEFAULT 0 AFTER gia_nuoc,
-  ADD COLUMN IF NOT EXISTS phi_rac INT UNSIGNED NOT NULL DEFAULT 20000 AFTER phi_wifi,
-  ADD COLUMN IF NOT EXISTS phi_gui_xe INT UNSIGNED NOT NULL DEFAULT 0 AFTER phi_rac,
-  ADD COLUMN IF NOT EXISTS tinh_trang_thue ENUM('con_trong', 'da_coc', 'da_thue') NOT NULL DEFAULT 'con_trong' AFTER so_luong_trong,
-  ADD COLUMN IF NOT EXISTS video_url VARCHAR(255) NULL AFTER anh,
-  ADD COLUMN IF NOT EXISTS da_xac_thuc TINYINT(1) NOT NULL DEFAULT 0 AFTER trang_thai,
-  ADD COLUMN IF NOT EXISTS luot_lien_he INT UNSIGNED NOT NULL DEFAULT 0 AFTER luot_xem;
+  ADD COLUMN tien_coc INT UNSIGNED NOT NULL DEFAULT 1000000 AFTER gia,
+  ADD COLUMN vi_do DECIMAL(10,7) NULL AFTER dia_chi,
+  ADD COLUMN kinh_do DECIMAL(10,7) NULL AFTER vi_do,
+  ADD COLUMN phi_wifi INT UNSIGNED NOT NULL DEFAULT 0 AFTER gia_nuoc,
+  ADD COLUMN phi_rac INT UNSIGNED NOT NULL DEFAULT 20000 AFTER phi_wifi,
+  ADD COLUMN phi_gui_xe INT UNSIGNED NOT NULL DEFAULT 0 AFTER phi_rac,
+  ADD COLUMN tinh_trang_thue ENUM('con_trong', 'da_coc', 'da_thue') NOT NULL DEFAULT 'con_trong' AFTER so_luong_trong,
+  ADD COLUMN video_url VARCHAR(255) NULL AFTER anh,
+  ADD COLUMN da_xac_thuc TINYINT(1) NOT NULL DEFAULT 0 AFTER trang_thai,
+  ADD COLUMN luot_lien_he INT UNSIGNED NOT NULL DEFAULT 0 AFTER luot_xem;
 
 CREATE TABLE IF NOT EXISTS dat_coc (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
