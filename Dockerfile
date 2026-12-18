@@ -1,10 +1,11 @@
 FROM php:8.3-apache
 
-# Cài tiện ích hệ thống và extension PDO MySQL
+# Cài tiện ích hệ thống, chứng chỉ SSL (cho Aiven MySQL) và extension PDO MySQL
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        git unzip \
+        git unzip ca-certificates \
     && docker-php-ext-install pdo_mysql \
     && a2enmod rewrite headers \
+    && echo 'variables_order = "EGPCS"' > /usr/local/etc/php/conf.d/env.ini \
     && rm -rf /var/lib/apt/lists/*
 
 # Cho phép .htaccess hoạt động trong /var/www/html

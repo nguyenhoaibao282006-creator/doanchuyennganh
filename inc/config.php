@@ -7,11 +7,10 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 $env = Dotenv\Dotenv::createImmutable(dirname(__DIR__));
 $env->safeLoad();
-$env->required(['DB_HOST', 'DB_DATABASE', 'DB_USERNAME']);
 
 $laHttps = !empty($_SERVER['HTTPS']) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 
-define('DEBUG', (($_ENV['APP_DEBUG'] ?? getenv('APP_DEBUG')) ?: '') === 'true');
+define('DEBUG', (($_ENV['APP_DEBUG'] ?? $_SERVER['APP_DEBUG'] ?? getenv('APP_DEBUG')) ?: '') === 'true');
 
 error_reporting(E_ALL);
 ini_set('display_errors', DEBUG ? '1' : '0');
@@ -72,6 +71,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !csrfHopLe()) {
 
 set_exception_handler(function (Throwable $e) {
     error_log((string) $e);
+    if (PHP_OS_FAMILY !== 'Windows') {
+        @file_put_contents('php://stderr', "[APP_ERROR] " . $e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine() . "\n");
+    }
     http_response_code(500);
     if (str_contains($_SERVER['REQUEST_URI'] ?? '', '/api/')) {
         traJson(['loi' => 'Lỗi máy chủ'], 500);
