@@ -35,14 +35,29 @@ if (oTim && khungDs) {
     const nhanTren = document.createElement('div');
     nhanTren.className = 'the-phong__nhan-tren';
 
+    if (p.da_xac_thuc) {
+      const spanXt = document.createElement('span');
+      spanXt.className = 'nhan nhan--xac-thuc';
+      spanXt.textContent = '✓ Đã xác thực';
+      nhanTren.appendChild(spanXt);
+    }
+
     const spanDm = document.createElement('span');
     spanDm.className = 'nhan nhan--toi';
     spanDm.textContent = p.danh_muc;
     nhanTren.appendChild(spanDm);
 
     const spanSl = document.createElement('span');
-    spanSl.className = p.so_luong_trong > 0 ? 'nhan nhan--xanh' : 'nhan nhan--do';
-    spanSl.textContent = p.so_luong_trong > 0 ? `Còn ${p.so_luong_trong} phòng` : 'Hết phòng';
+    if (p.tinh_trang_thue === 'da_coc') {
+      spanSl.className = 'nhan nhan--cam';
+      spanSl.textContent = 'Đã đặt cọc';
+    } else if (p.tinh_trang_thue === 'da_thue' || p.so_luong_trong <= 0) {
+      spanSl.className = 'nhan nhan--do';
+      spanSl.textContent = 'Đã cho thuê';
+    } else {
+      spanSl.className = 'nhan nhan--xanh';
+      spanSl.textContent = `Còn ${p.so_luong_trong} phòng`;
+    }
     nhanTren.appendChild(spanSl);
 
     khungAnh.appendChild(nhanTren);
@@ -74,7 +89,9 @@ if (oTim && khungDs) {
 
     const pKc = document.createElement('p');
     pKc.className = 'chu-nho';
-    pKc.textContent = `🎓 ${p.khoang_cach}`;
+    pKc.textContent = p.khoang_cach_km != null
+      ? `🎓 ${p.khoang_cach} • Cách trường ~${p.khoang_cach_km} km`
+      : `🎓 ${p.khoang_cach}`;
     noiDung.appendChild(pKc);
 
     article.appendChild(noiDung);
@@ -82,7 +99,7 @@ if (oTim && khungDs) {
     const chan = document.createElement('div');
     chan.className = 'the-phong__chan';
     const spanDt = document.createElement('span');
-    spanDt.textContent = `📐 ${p.dien_tich} m²`;
+    spanDt.textContent = `📐 ${p.dien_tich} m² • 👁️ ${p.luot_xem ?? 0}`;
     const aXem = document.createElement('a');
     aXem.className = 'nut nut--chinh nut--nho';
     aXem.href = `chi-tiet.php?id=${p.id}`;
@@ -96,16 +113,23 @@ if (oTim && khungDs) {
   oTim.addEventListener('input', () => {
     clearTimeout(timer);
     timer = setTimeout(async () => {
-      const q = oTim.value.trim();
-      const dm = document.getElementById('o-danh-muc')?.value || '';
-      const qh = document.getElementById('o-quan')?.value || '';
-      const truong = document.getElementById('o-truong')?.value || '';
-      const giaTu = document.getElementById('o-gia-tu')?.value || '';
-      const giaDen = document.getElementById('o-gia-den')?.value || '';
-      const dtTu = document.getElementById('o-dien-tich')?.value || '';
-      const sx = document.getElementById('o-sap-xep')?.value || 'moi';
+      const params = new URLSearchParams();
+      params.set('q', oTim.value.trim());
+      params.set('dm', document.getElementById('o-danh-muc')?.value || '');
+      params.set('qh', document.getElementById('o-quan')?.value || '');
+      params.set('truong', document.getElementById('o-truong')?.value || '');
+      params.set('bk', document.getElementById('o-ban-kinh')?.value || '');
+      params.set('giaTu', document.getElementById('o-gia-tu')?.value || '');
+      params.set('giaDen', document.getElementById('o-gia-den')?.value || '');
+      params.set('dtTu', document.getElementById('o-dien-tich')?.value || '');
+      params.set('sx', document.getElementById('o-sap-xep')?.value || 'moi');
+      if (document.querySelector('input[name="xt"]')?.checked) {
+        params.set('xt', '1');
+      }
+      document.querySelectorAll('input[name="ti[]"]:checked').forEach((cb) => {
+        params.append('ti[]', cb.value);
+      });
 
-      const params = new URLSearchParams({ q, dm, qh, truong, giaTu, giaDen, dtTu, sx });
       try {
         const kq = await taiJSON(`api/phong-tro.php?${params}`);
         khungDs.replaceChildren();

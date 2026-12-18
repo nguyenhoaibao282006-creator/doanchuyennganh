@@ -29,6 +29,11 @@ $duong = ['options' => ['min_range' => 1]];
 $giaTu  = filter_var($_GET['giaTu'] ?? '', FILTER_VALIDATE_INT, $duong);
 $giaDen = filter_var($_GET['giaDen'] ?? ($_GET['gia'] ?? ''), FILTER_VALIDATE_INT, $duong);
 
+$tiRaw = $_GET['ti'] ?? [];
+$tiChon = is_array($tiRaw)
+    ? array_values(array_filter(array_map(fn($x) => trim(chuoi($x)), $tiRaw), fn($x) => $x !== ''))
+    : (trim(chuoi($tiRaw)) !== '' ? [trim(chuoi($tiRaw))] : []);
+
 $loc = [
     'q'       => trim(chuoi($_GET['q'] ?? '')),
     'dm'      => filter_var($_GET['dm'] ?? '', FILTER_VALIDATE_INT, $duong),
@@ -39,6 +44,7 @@ $loc = [
     'giaDen'  => $giaDen,
     'dtTu'    => filter_var($_GET['dtTu'] ?? '', FILTER_VALIDATE_FLOAT, ['options' => ['min_range' => 5]]),
     'xacThuc' => !empty($_GET['xt']) ? 1 : 0,
+    'ti'      => $tiChon,
 ];
 $sx = chuoi($_GET['sx'] ?? 'moi');
 

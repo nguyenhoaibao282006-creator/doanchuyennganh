@@ -9,6 +9,12 @@ if (nguoiDung() !== null) {
     exit;
 }
 
+// Lưu trang quay lại nếu người dùng bấm từ trang chi tiết phòng
+$next = chuoi($_GET['next'] ?? '');
+if ($next !== '' && str_starts_with($next, '/') && !str_starts_with($next, '//') && !str_contains($next, '\\')) {
+    $_SESSION['sau_dang_nhap'] = $next;
+}
+
 $loi   = '';
 $email = '';
 

@@ -295,7 +295,7 @@ require __DIR__ . '/inc/header.php';
                 <?= csrfField() ?>
                 <input type="hidden" name="hanh_dong" value="them">
                 <input type="hidden" name="id" value="<?= $p->id ?>">
-                <input type="hidden" name="quay_ve" value="danh-sach">
+                <input type="hidden" name="quay_ve_url" value="<?= e($_SERVER['REQUEST_URI'] ?? '/danh-sach.php') ?>">
                 <button type="submit" class="nut nut--vien nut--nho" title="Thêm vào bảng so sánh">⚖️</button>
               </form>
               <a class="nut nut--chinh nut--nho" href="chi-tiet.php?id=<?= $p->id ?>">Xem chi tiết</a>

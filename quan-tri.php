@@ -155,7 +155,7 @@ $stCoc->execute($laAdmin ? [] : [$nd['id']]);
 $dsDatCoc = $stCoc->fetchAll();
 
 $tongTienCocDaXacNhan = array_sum(array_map(
-    fn($c) => $c['trang_thai'] === 'da_xac_nhan' ? (int) $c['so_tien'] : 0,
+    fn($c) => in_array($c['trang_thai'], ['da_chuyen_khoan', 'da_xac_nhan'], true) ? (int) $c['so_tien'] : 0,
     $dsDatCoc
 ));
 

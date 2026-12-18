@@ -64,14 +64,13 @@ $menu = [
       </nav>
 
       <div class="hanh-dong-header">
-        <?php $soSoSanh = is_array($_SESSION['so_sanh'] ?? null) ? count($_SESSION['so_sanh']) : 0; ?>
-        <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>so-sanh.php">
-          ⚖️ So sánh (<?= $soSoSanh ?>)
-        </a>
-
         <?php if (duocDungDanhSachHen($nd)): ?>
+          <?php $soSoSanh = is_array($_SESSION['so_sanh'] ?? null) ? count($_SESSION['so_sanh']) : 0; ?>
+          <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>so-sanh.php">
+            ⚖️ So sánh (<?= $soSoSanh ?>)
+          </a>
           <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>dat-lich.php" id="nut-dem-hen">
-            📅 Danh sách hẹn (<span id="so-phong-hen"><?= $hen->soMon() ?></span>)
+            📅 Hẹn xem (<span id="so-phong-hen"><?= $hen->soMon() ?></span>)
           </a>
         <?php endif; ?>
 
@@ -86,9 +85,9 @@ $menu = [
           <?php endif; ?>
           <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>lich-hen.php">
             <?= match ($nd['vai_tro']) {
-                'quan_tri' => '📋 Tất cả lịch hẹn',
-                'chu_tro'  => '📋 Lịch hẹn khách đặt',
-                default    => '📋 Lịch hẹn của tôi',
+                'quan_tri' => '📋 Lịch hẹn',
+                'chu_tro'  => '📋 Lịch hẹn khách',
+                default    => '📋 Lịch hẹn',
             } ?>
           </a>
           <?php if ($nd['vai_tro'] === 'quan_tri'): ?>

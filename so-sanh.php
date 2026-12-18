@@ -32,8 +32,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    $quayVe = chuoi($_POST['quay_ve'] ?? '');
-    if ($quayVe === 'chi-tiet' && $id) {
+    $quayVeUrl = chuoi($_POST['quay_ve_url'] ?? '');
+    $quayVe    = chuoi($_POST['quay_ve'] ?? '');
+    if ($quayVeUrl !== '' && str_starts_with($quayVeUrl, '/') && !str_starts_with($quayVeUrl, '//') && !str_contains($quayVeUrl, '\\')) {
+        header('Location: ' . $quayVeUrl);
+    } elseif ($quayVe === 'chi-tiet' && $id) {
         header('Location: chi-tiet.php?id=' . $id);
     } elseif ($quayVe === 'danh-sach') {
         header('Location: danh-sach.php');

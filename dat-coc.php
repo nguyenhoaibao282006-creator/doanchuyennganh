@@ -40,6 +40,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        // Tránh tạo trùng giao dịch nếu sinh viên đã có mã đặt cọc đang chờ thanh toán cho đúng phòng này
+        $stTrung = db()->prepare(
+            "SELECT id, ma_giao_dich FROM dat_coc
+             WHERE phong_tro_id = ? AND nguoi_dung_id = ? AND trang_thai = 'cho_thanh_toan'
+             ORDER BY id DESC LIMIT 1"
+        );
+        $stTrung->execute([$p->id, $ndSv['id']]);
+        if ($cu = $stTrung->fetch()) {
+            $_SESSION['flash'] = "Bạn đã có mã đặt cọc #{$cu['ma_giao_dich']} đang chờ thanh toán cho phòng này.";
+            header('Location: dat-coc.php?id=' . (int) $cu['id']);
+            exit;
+        }
+
         $soTien = $p->tienCoc > 0 ? $p->tienCoc : 500000;
         $maGd   = 'COC' . date('ymd') . strtoupper(bin2hex(random_bytes(3)));
 
@@ -96,17 +109,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo->prepare('UPDATE dat_coc SET trang_thai = ? WHERE id = ?')->execute([$ttMoi, $cid]);
                 if (($ttMoi === 'da_chuyen_khoan' && $gd['trang_thai'] === 'cho_thanh_toan')
                     || ($ttMoi === 'da_xac_nhan' && $gd['trang_thai'] === 'cho_thanh_toan')) {
+                    // Trừ 1 phòng trống; chỉ chuyển nhãn sang 'da_coc' khi hết phòng trống còn lại
                     $pdo->prepare(
                         "UPDATE phong_tro
-                         SET tinh_trang_thue = 'da_coc',
-                             so_luong_trong = IF(so_luong_trong > 0, so_luong_trong - 1, 0)
+                         SET so_luong_trong = IF(so_luong_trong > 0, so_luong_trong - 1, 0),
+                             tinh_trang_thue = IF(so_luong_trong <= 1, 'da_coc', 'con_trong')
                          WHERE id = ?"
                     )->execute([$gd['phong_tro_id']]);
                 } elseif ($ttMoi === 'da_huy' && $gd['trang_thai'] === 'da_chuyen_khoan') {
                     $pdo->prepare(
                         "UPDATE phong_tro
-                         SET tinh_trang_thue = 'con_trong',
-                             so_luong_trong = so_luong_trong + 1
+                         SET so_luong_trong = so_luong_trong + 1,
+                             tinh_trang_thue = 'con_trong'
                          WHERE id = ?"
                     )->execute([$gd['phong_tro_id']]);
                 }

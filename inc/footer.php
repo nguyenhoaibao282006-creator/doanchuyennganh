@@ -44,6 +44,7 @@ $goc ??= '';
         <ul>
           <li><a href="<?= e($goc) ?>danh-sach.php">Tìm phòng trọ</a></li>
           <li class="mt-1"><a href="<?= e($goc) ?>gioi-thieu.php">Giới thiệu về website</a></li>
+          <li class="mt-1"><a href="<?= e($goc) ?>lien-he.php">Gửi liên hệ hỗ trợ</a></li>
         </ul>
       </div>
     </div>

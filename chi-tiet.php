@@ -331,7 +331,7 @@ require __DIR__ . '/inc/header.php';
             <button type="submit" class="nut nut--tim">💳 Lấy mã QR đặt cọc giữ phòng</button>
           </form>
         <?php else: ?>
-          <a class="nut nut--tim nut--nho mt-1" href="dang-nhap.php">Đăng nhập sinh viên để đặt cọc QR</a>
+          <a class="nut nut--tim nut--nho mt-1" href="dang-nhap.php?next=<?= e(urlencode('/chi-tiet.php?id=' . $p->id)) ?>">Đăng nhập sinh viên để đặt cọc QR</a>
         <?php endif; ?>
       <?php else: ?>
         <div class="thong-bao thong-bao--loi">
@@ -367,7 +367,7 @@ require __DIR__ . '/inc/header.php';
         <details class="mt-2" id="bao-cao">
           <summary class="chu-do chu-nho" style="cursor:pointer;font-weight:700">🚩 Báo cáo tin đăng sai sự thật / lừa đảo</summary>
           <?php if ($nd === null): ?>
-            <p class="chu-nho mt-1">Vui lòng <a class="chu-xanh" href="dang-nhap.php"><strong>đăng nhập sinh viên</strong></a> để gửi báo cáo vi phạm.</p>
+            <p class="chu-nho mt-1">Vui lòng <a class="chu-xanh" href="dang-nhap.php?next=<?= e(urlencode('/chi-tiet.php?id=' . $p->id . '#bao-cao')) ?>"><strong>đăng nhập sinh viên</strong></a> để gửi báo cáo vi phạm.</p>
           <?php else: ?>
             <form method="post" action="chi-tiet.php?id=<?= $p->id ?>#bao-cao" class="mt-1">
               <?= csrfField() ?>
@@ -425,7 +425,7 @@ require __DIR__ . '/inc/header.php';
           <button type="submit" class="nut nut--chinh nut--nho">Gửi đánh giá</button>
         </form>
       <?php elseif ($nd === null): ?>
-        <p class="chu-nho mt-1">Bạn cần <a class="chu-xanh" href="dang-nhap.php"><strong>đăng nhập tài khoản sinh viên</strong></a> để viết đánh giá.</p>
+        <p class="chu-nho mt-1">Bạn cần <a class="chu-xanh" href="dang-nhap.php?next=<?= e(urlencode('/chi-tiet.php?id=' . $p->id . '#danh-gia')) ?>"><strong>đăng nhập tài khoản sinh viên</strong></a> để viết đánh giá.</p>
       <?php endif; ?>
 
       <div class="mt-2">
