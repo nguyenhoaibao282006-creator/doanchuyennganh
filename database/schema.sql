@@ -37,6 +37,8 @@ CREATE TABLE truong_dh (
   ma_truong     VARCHAR(20) NOT NULL UNIQUE,
   ten           VARCHAR(150) NOT NULL,
   quan_huyen_id INT UNSIGNED NULL,
+  vi_do         DECIMAL(10,7) NULL,
+  kinh_do       DECIMAL(10,7) NULL,
   FOREIGN KEY (quan_huyen_id) REFERENCES quan_huyen(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
@@ -48,18 +50,28 @@ CREATE TABLE phong_tro (
   nguoi_dung_id   INT UNSIGNED NULL,
   tieu_de         VARCHAR(200) NOT NULL,
   gia             INT UNSIGNED NOT NULL CHECK (gia >= 100000),
+  tien_coc        INT UNSIGNED NOT NULL DEFAULT 1000000,
   dien_tich       DECIMAL(5,1) NOT NULL CHECK (dien_tich >= 5),
   dia_chi         VARCHAR(255) NOT NULL,
+  vi_do           DECIMAL(10,7) NULL,
+  kinh_do         DECIMAL(10,7) NULL,
   gia_dien        INT UNSIGNED NOT NULL DEFAULT 3500,
   gia_nuoc        INT UNSIGNED NOT NULL DEFAULT 50000,
+  phi_wifi        INT UNSIGNED NOT NULL DEFAULT 0,
+  phi_rac         INT UNSIGNED NOT NULL DEFAULT 20000,
+  phi_gui_xe      INT UNSIGNED NOT NULL DEFAULT 0,
   khoang_cach     VARCHAR(100) NOT NULL DEFAULT 'Gần trường ĐH',
   so_luong_trong  INT UNSIGNED NOT NULL DEFAULT 1,
+  tinh_trang_thue ENUM('con_trong', 'da_coc', 'da_thue') NOT NULL DEFAULT 'con_trong',
   anh             VARCHAR(255) NULL,
+  video_url       VARCHAR(255) NULL,
   mo_ta           TEXT NULL,
   tien_ich        VARCHAR(255) NULL,
   trang_thai      ENUM('cho_duyet', 'da_duyet', 'tu_choi') NOT NULL DEFAULT 'da_duyet',
+  da_xac_thuc     TINYINT(1) NOT NULL DEFAULT 0,
   ly_do_tu_choi   VARCHAR(500) NULL,
   luot_xem        INT UNSIGNED NOT NULL DEFAULT 0,
+  luot_lien_he    INT UNSIGNED NOT NULL DEFAULT 0,
   ngay_tao        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   -- Không ghi ON DELETE: cấm xóa danh mục còn phòng (bắt lỗi 1451)
   FOREIGN KEY (danh_muc_id) REFERENCES danh_muc(id),
@@ -177,4 +189,33 @@ CREATE TABLE yeu_thich (
 CREATE TABLE tien_ich (
   id  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ten VARCHAR(80) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+-- 16. Giao dịch đặt cọc giữ phòng trực tuyến (VietQR / MoMo)
+CREATE TABLE dat_coc (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  phong_tro_id   INT UNSIGNED NOT NULL,
+  nguoi_dung_id  INT UNSIGNED NOT NULL,
+  so_tien        INT UNSIGNED NOT NULL,
+  ma_giao_dich   VARCHAR(40) NOT NULL UNIQUE,
+  phuong_thuc    ENUM('vietqr', 'momo') NOT NULL DEFAULT 'vietqr',
+  trang_thai     ENUM('cho_thanh_toan', 'da_chuyen_khoan', 'da_xac_nhan', 'da_huy') NOT NULL DEFAULT 'cho_thanh_toan',
+  ghi_chu        VARCHAR(300) NULL,
+  ngay_tao       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (phong_tro_id) REFERENCES phong_tro(id) ON DELETE CASCADE,
+  FOREIGN KEY (nguoi_dung_id) REFERENCES nguoi_dung(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 17. Báo cáo / Khiếu nại tin đăng vi phạm từ sinh viên
+CREATE TABLE bao_cao (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  phong_tro_id   INT UNSIGNED NOT NULL,
+  nguoi_dung_id  INT UNSIGNED NOT NULL,
+  ly_do          VARCHAR(150) NOT NULL,
+  chi_tiet       VARCHAR(1000) NOT NULL,
+  trang_thai     ENUM('cho_xu_ly', 'da_xu_ly', 'bo_qua') NOT NULL DEFAULT 'cho_xu_ly',
+  ghi_chu_admin  VARCHAR(500) NULL,
+  ngay_tao       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (phong_tro_id) REFERENCES phong_tro(id) ON DELETE CASCADE,
+  FOREIGN KEY (nguoi_dung_id) REFERENCES nguoi_dung(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

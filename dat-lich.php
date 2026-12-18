@@ -124,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach ($hen->tatCa() as $pid => $sl) {
                     $gia = isset($dsPhong[$pid]) ? $dsPhong[$pid]->gia : 0;
                     $stCt->execute([$lichHenId, (int) $pid, (int) $sl, $gia]);
+                    $pdo->prepare('UPDATE phong_tro SET luot_lien_he = luot_lien_he + 1 WHERE id = ?')->execute([(int) $pid]);
                 }
 
                 $pdo->commit();

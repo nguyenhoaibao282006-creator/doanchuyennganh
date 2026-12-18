@@ -355,6 +355,19 @@
   border: 1px solid #fed7aa;
 }
 
+.nhan--xac-thuc {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.ban-do {
+  width: 100%;
+  height: 440px;
+  border-radius: var(--bo-goc);
+  border: 1px solid var(--vien);
+  z-index: 1;
+}
+
 .the-phong__noi-dung {
   padding: 1rem;
   display: flex;

@@ -161,12 +161,12 @@ require __DIR__ . '/inc/header.php';
         <div class="the-phong__khung-anh">
           <img class="the-phong__anh" src="<?= e($p->urlAnh()) ?>" alt="<?= e($p->tieuDe) ?>" loading="lazy" width="400" height="300">
           <div class="the-phong__nhan-tren">
-            <span class="nhan nhan--toi"><?= e($p->tenDanhMuc) ?></span>
-            <?php if ($p->soLuongTrong > 0): ?>
-              <span class="nhan nhan--xanh">Còn <?= $p->soLuongTrong ?> phòng</span>
-            <?php else: ?>
-              <span class="nhan nhan--do">Hết phòng</span>
+            <?php if ($p->daXacThuc): ?>
+              <span class="nhan nhan--xac-thuc">✓ Đã xác thực</span>
             <?php endif; ?>
+            <span class="nhan nhan--toi"><?= e($p->tenDanhMuc) ?></span>
+            <?php [$nhanTt, $lopTt] = $p->nhanTinhTrang(); ?>
+            <span class="nhan <?= e($lopTt) ?>"><?= e($nhanTt) ?></span>
           </div>
         </div>
         <div class="the-phong__noi-dung">

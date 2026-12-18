@@ -35,11 +35,16 @@ function nguoiDung(): ?array
  */
 const MA_TRAN_QUYEN = [
     'dat_lich_hen'       => ['khach_hang'],
+    'dat_coc'            => ['khach_hang'],
     'yeu_thich'          => ['khach_hang'],
     'danh_gia'           => ['khach_hang'],
+    'bao_cao'            => ['khach_hang'],
     'quan_ly_phong'      => ['quan_tri', 'chu_tro'],
     'xu_ly_lich_hen'     => ['quan_tri', 'chu_tro'],
+    'xu_ly_dat_coc'      => ['quan_tri', 'chu_tro'],
     'duyet_phong'        => ['quan_tri'],
+    'xac_thuc_phong'     => ['quan_tri'],
+    'xu_ly_bao_cao'      => ['quan_tri'],
     'quan_ly_nguoi_dung' => ['quan_tri'],
     'quan_ly_danh_muc'   => ['quan_tri'],
     'xem_lien_he'        => ['quan_tri'],

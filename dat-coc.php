@@ -1,0 +1,282 @@
+<?php
+/**
+ * dat-coc.php — Đặt cọc giữ phòng trực tuyến qua VietQR / MoMo
+ *  - Sinh viên: tạo giao dịch cọc, quét mã QR, báo đã chuyển khoản hoặc tự hủy
+ *  - Chủ trọ / Admin: xác nhận đã nhận tiền cọc (tự đổi tình trạng phòng sang 'da_coc') hoặc hủy
+ */
+require __DIR__ . '/inc/config.php';
+
+use App\Data\KhoPhongTro;
+
+$nd = yeuCauDangNhap();
+$laAdmin   = $nd['vai_tro'] === 'quan_tri';
+$laChuTro  = $nd['vai_tro'] === 'chu_tro';
+$coTheDuyet = coQuyen('xu_ly_dat_coc', $nd);
+
+$trangThaiCoc = [
+    'cho_thanh_toan'  => ['Chờ thanh toán QR', 'nhan--cam'],
+    'da_chuyen_khoan' => ['Đã chuyển khoản (chờ xác nhận)', 'nhan--xac-thuc'],
+    'da_xac_nhan'     => ['Đã xác nhận giữ phòng', 'nhan--xanh'],
+    'da_huy'          => ['Đã hủy', 'nhan--do'],
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $hd = chuoi($_POST['hanh_dong'] ?? '');
+
+    if ($hd === 'tao_coc') {
+        $ndSv = yeuCauChucNang('dat_coc');
+        $pid = filter_var($_POST['phong_tro_id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $pt  = chuoi($_POST['phuong_thuc'] ?? 'vietqr');
+        if (!in_array($pt, ['vietqr', 'momo'], true)) {
+            $pt = 'vietqr';
+        }
+        $ghiChu = mb_substr(trim(chuoi($_POST['ghi_chu'] ?? '')), 0, 300);
+
+        $kho = new KhoPhongTro(db());
+        $p = $pid ? $kho->timTheoId($pid, true) : null;
+        if (!$p || $p->soLuongTrong <= 0 || $p->tinhTrangThue === 'da_thue') {
+            $_SESSION['flash_loi'] = 'Phòng hiện không còn trống để đặt cọc.';
+            header('Location: ' . ($pid ? "chi-tiet.php?id=$pid" : 'danh-sach.php'));
+            exit;
+        }
+
+        $soTien = $p->tienCoc > 0 ? $p->tienCoc : 500000;
+        $maGd   = 'COC' . date('ymd') . strtoupper(bin2hex(random_bytes(3)));
+
+        db()->prepare(
+            'INSERT INTO dat_coc (phong_tro_id, nguoi_dung_id, so_tien, ma_giao_dich, phuong_thuc, ghi_chu)
+             VALUES (?, ?, ?, ?, ?, ?)'
+        )->execute([$p->id, $ndSv['id'], $soTien, $maGd, $pt, $ghiChu]);
+        $cocId = (int) db()->lastInsertId();
+
+        db()->prepare('UPDATE phong_tro SET luot_lien_he = luot_lien_he + 1 WHERE id = ?')->execute([$p->id]);
+
+        $_SESSION['flash'] = "Đã tạo mã đặt cọc #$maGd! Hãy quét mã QR bên dưới để giữ phòng.";
+        header('Location: dat-coc.php?id=' . $cocId);
+        exit;
+    }
+
+    if ($hd === 'cap_nhat_coc') {
+        $cid = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $ttMoi = chuoi($_POST['trang_thai'] ?? '');
+
+        $st = db()->prepare(
+            'SELECT dc.*, p.nguoi_dung_id AS chu_tro_id
+             FROM dat_coc dc
+             JOIN phong_tro p ON p.id = dc.phong_tro_id
+             WHERE dc.id = ?'
+        );
+        $st->execute([$cid ?: 0]);
+        $gd = $st->fetch();
+        if (!$gd) {
+            camTruyCap();
+        }
+
+        $laChuPhong = $laChuTro && (int) $gd['chu_tro_id'] === (int) $nd['id'];
+        $laNguoiCoc = (int) $gd['nguoi_dung_id'] === (int) $nd['id'];
+
+        $hopLe = false;
+        if ($laNguoiCoc && !$coTheDuyet) {
+            if ($gd['trang_thai'] === 'cho_thanh_toan' && in_array($ttMoi, ['da_chuyen_khoan', 'da_huy'], true)) {
+                $hopLe = true;
+            }
+        } elseif ($laAdmin || $laChuPhong) {
+            if (in_array($gd['trang_thai'], ['cho_thanh_toan', 'da_chuyen_khoan'], true)
+                && in_array($ttMoi, ['da_xac_nhan', 'da_huy'], true)) {
+                $hopLe = true;
+            }
+        }
+
+        if (!$hopLe) {
+            $_SESSION['flash_loi'] = 'Bạn không có quyền hoặc không thể chuyển sang trạng thái này.';
+        } else {
+            $pdo = db();
+            $pdo->beginTransaction();
+            try {
+                $pdo->prepare('UPDATE dat_coc SET trang_thai = ? WHERE id = ?')->execute([$ttMoi, $cid]);
+                if ($ttMoi === 'da_xac_nhan') {
+                    $pdo->prepare(
+                        "UPDATE phong_tro
+                         SET tinh_trang_thue = 'da_coc',
+                             so_luong_trong = IF(so_luong_trong > 0, so_luong_trong - 1, 0)
+                         WHERE id = ?"
+                    )->execute([$gd['phong_tro_id']]);
+                }
+                $pdo->commit();
+                $_SESSION['flash'] = 'Đã cập nhật trạng thái đặt cọc thành công!';
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                throw $e;
+            }
+        }
+
+        $quayVe = chuoi($_POST['quay_ve'] ?? '');
+        header('Location: ' . ($quayVe === 'quan-tri' ? 'quan-tri.php#giao-dich-dat-coc' : "dat-coc.php?id=$cid"));
+        exit;
+    }
+}
+
+$idXem = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$chiTiet = null;
+
+$baseSql = 'SELECT dc.*, p.tieu_de, p.dia_chi, p.nguoi_dung_id AS chu_tro_id,
+                   sv.ho_ten AS ten_sv, sv.sdt AS sdt_sv
+            FROM dat_coc dc
+            JOIN phong_tro p ON p.id = dc.phong_tro_id
+            JOIN nguoi_dung sv ON sv.id = dc.nguoi_dung_id ';
+
+if ($idXem) {
+    $st = db()->prepare($baseSql . 'WHERE dc.id = ?');
+    $st->execute([$idXem]);
+    $row = $st->fetch();
+    $duocXem = $row && (
+        $laAdmin
+        || ($laChuTro && (int) $row['chu_tro_id'] === (int) $nd['id'])
+        || ((int) $row['nguoi_dung_id'] === (int) $nd['id'])
+    );
+    if (!$duocXem) {
+        http_response_code(404);
+        require __DIR__ . '/404.php';
+        exit;
+    }
+    $chiTiet = $row;
+}
+
+if ($laAdmin) {
+    $dsCoc = db()->query($baseSql . 'ORDER BY dc.id DESC')->fetchAll();
+} elseif ($laChuTro) {
+    $st = db()->prepare($baseSql . 'WHERE p.nguoi_dung_id = ? ORDER BY dc.id DESC');
+    $st->execute([$nd['id']]);
+    $dsCoc = $st->fetchAll();
+} else {
+    $st = db()->prepare($baseSql . 'WHERE dc.nguoi_dung_id = ? ORDER BY dc.id DESC');
+    $st->execute([$nd['id']]);
+    $dsCoc = $st->fetchAll();
+}
+
+$tbOk  = $_SESSION['flash'] ?? '';
+$tbLoi = $_SESSION['flash_loi'] ?? '';
+unset($_SESSION['flash'], $_SESSION['flash_loi']);
+
+$tieuDe = 'Đặt cọc giữ phòng trực tuyến';
+$trang  = '';
+require __DIR__ . '/inc/header.php';
+?>
+
+<section class="bao khoang-muc">
+  <h1>💳 <?= $coTheDuyet ? 'Quản lý giao dịch đặt cọc giữ phòng' : 'Giao dịch đặt cọc giữ phòng của tôi' ?></h1>
+
+  <?php if ($tbOk): ?><div class="thong-bao thong-bao--ok mt-2"><?= e($tbOk) ?></div><?php endif; ?>
+  <?php if ($tbLoi): ?><div class="thong-bao thong-bao--loi mt-2"><?= e($tbLoi) ?></div><?php endif; ?>
+
+  <?php if ($chiTiet): ?>
+    <?php
+    [$nhanTt, $lopTt] = $trangThaiCoc[$chiTiet['trang_thai']] ?? [$chiTiet['trang_thai'], 'nhan--xanh'];
+    $urlQr = 'https://img.vietqr.io/image/MB-0799860146-compact2.png?' . http_build_query([
+        'amount'      => (int) $chiTiet['so_tien'],
+        'addInfo'     => $chiTiet['ma_giao_dich'],
+        'accountName' => 'NGUYEN HOAI BAO',
+    ]);
+    ?>
+    <div class="hop mt-2 mb-2">
+      <div class="luoi-2">
+        <div>
+          <span class="nhan <?= e($lopTt) ?>"><?= e($nhanTt) ?></span>
+          <h2 class="mt-2">Mã giao dịch: <?= e($chiTiet['ma_giao_dich']) ?></h2>
+          <p class="mt-1">Phòng trọ: <a href="chi-tiet.php?id=<?= (int) $chiTiet['phong_tro_id'] ?>"><strong><?= e($chiTiet['tieu_de']) ?></strong></a></p>
+          <p class="chu-nho">Địa chỉ: <?= e($chiTiet['dia_chi']) ?></p>
+          <p class="mt-1">Sinh viên: <strong><?= e($chiTiet['ten_sv']) ?></strong> (<?= e($chiTiet['sdt_sv']) ?>)</p>
+          <p>Số tiền đặt cọc: <strong class="chu-xanh"><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong></p>
+          <p>Phương thức: <strong><?= $chiTiet['phuong_thuc'] === 'momo' ? 'Ví MoMo (0901150871)' : 'Chuyển khoản ngân hàng VietQR (0799860146)' ?></strong></p>
+          <?php if ($chiTiet['ghi_chu']): ?>
+            <p class="chu-nho">Ghi chú: <?= e($chiTiet['ghi_chu']) ?></p>
+          <?php endif; ?>
+
+          <div class="flex-hang mt-2">
+            <?php if (!$coTheDuyet && $chiTiet['trang_thai'] === 'cho_thanh_toan'): ?>
+              <form method="post" action="dat-coc.php">
+                <?= csrfField() ?>
+                <input type="hidden" name="hanh_dong" value="cap_nhat_coc">
+                <input type="hidden" name="id" value="<?= (int) $chiTiet['id'] ?>">
+                <input type="hidden" name="trang_thai" value="da_chuyen_khoan">
+                <button type="submit" class="nut nut--chinh">✅ Tôi đã chuyển khoản</button>
+              </form>
+              <form method="post" action="dat-coc.php" data-xac-nhan="Hủy yêu cầu đặt cọc này?">
+                <?= csrfField() ?>
+                <input type="hidden" name="hanh_dong" value="cap_nhat_coc">
+                <input type="hidden" name="id" value="<?= (int) $chiTiet['id'] ?>">
+                <input type="hidden" name="trang_thai" value="da_huy">
+                <button type="submit" class="nut nut--do">Hủy đặt cọc</button>
+              </form>
+            <?php elseif ($coTheDuyet && in_array($chiTiet['trang_thai'], ['cho_thanh_toan', 'da_chuyen_khoan'], true)): ?>
+              <form method="post" action="dat-coc.php">
+                <?= csrfField() ?>
+                <input type="hidden" name="hanh_dong" value="cap_nhat_coc">
+                <input type="hidden" name="id" value="<?= (int) $chiTiet['id'] ?>">
+                <input type="hidden" name="trang_thai" value="da_xac_nhan">
+                <button type="submit" class="nut nut--chinh">✓ Xác nhận đã nhận tiền cọc</button>
+              </form>
+              <form method="post" action="dat-coc.php">
+                <?= csrfField() ?>
+                <input type="hidden" name="hanh_dong" value="cap_nhat_coc">
+                <input type="hidden" name="id" value="<?= (int) $chiTiet['id'] ?>">
+                <input type="hidden" name="trang_thai" value="da_huy">
+                <button type="submit" class="nut nut--do">✕ Hủy giao dịch</button>
+              </form>
+            <?php endif; ?>
+          </div>
+        </div>
+
+        <div class="hop" style="text-align:center">
+          <h3>Quét mã QR để đặt cọc</h3>
+          <?php if ($chiTiet['phuong_thuc'] === 'vietqr'): ?>
+            <img src="<?= e($urlQr) ?>" alt="Mã VietQR đặt cọc" style="max-width:260px;margin:0.75rem auto;border-radius:0.75rem">
+            <p class="chu-nho">Nội dung chuyển khoản: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
+          <?php else: ?>
+            <p class="mt-2">Chuyển khoản Ví <strong>MoMo</strong> tới số:</p>
+            <p class="the-phong__gia">0901 150 871</p>
+            <p class="chu-nho">Chủ tài khoản: <strong>Nguyễn Hoài Bảo</strong></p>
+            <p class="chu-nho">Số tiền: <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong></p>
+            <p class="chu-nho">Lời nhắn: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
+          <?php endif; ?>
+        </div>
+      </div>
+    </div>
+  <?php endif; ?>
+
+  <div class="khung-bang mt-2">
+    <table class="bang">
+      <thead>
+        <tr>
+          <th>Mã GD</th>
+          <th>Phòng trọ</th>
+          <th>Sinh viên</th>
+          <th>Số tiền cọc</th>
+          <th>Phương thức</th>
+          <th>Trạng thái</th>
+          <th>Chi tiết</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (!$dsCoc): ?>
+          <tr><td colspan="7">Chưa có giao dịch đặt cọc nào.</td></tr>
+        <?php else: ?>
+          <?php foreach ($dsCoc as $c): ?>
+            <?php [$nTt, $lTt] = $trangThaiCoc[$c['trang_thai']] ?? [$c['trang_thai'], 'nhan--xanh']; ?>
+            <tr>
+              <td><strong><?= e($c['ma_giao_dich']) ?></strong></td>
+              <td><a href="chi-tiet.php?id=<?= (int) $c['phong_tro_id'] ?>"><?= e($c['tieu_de']) ?></a></td>
+              <td><?= e($c['ten_sv']) ?><div class="chu-nho"><?= e($c['sdt_sv']) ?></div></td>
+              <td><strong class="chu-xanh"><?= number_format((int) $c['so_tien'], 0, ',', '.') ?> đ</strong></td>
+              <td><?= $c['phuong_thuc'] === 'momo' ? 'Ví MoMo' : 'VietQR' ?></td>
+              <td><span class="nhan <?= e($lTt) ?>"><?= e($nTt) ?></span></td>
+              <td><a class="nut nut--vien nut--nho" href="dat-coc.php?id=<?= (int) $c['id'] ?>">Xem QR / Xử lý</a></td>
+            </tr>
+          <?php endforeach; ?>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<?php require __DIR__ . '/inc/footer.php'; ?>

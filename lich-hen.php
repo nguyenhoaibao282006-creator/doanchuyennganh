@@ -47,14 +47,44 @@ function timLichCoQuyen(int $id, array $nd): ?array
     return $st->fetch() ?: null;
 }
 
-// Đổi trạng thái lịch hẹn
+// Xử lý POST: Đổi giờ hẹn hoặc Đổi trạng thái lịch hẹn
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id   = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    $tt   = chuoi($_POST['trang_thai'] ?? '');
+    $hd   = chuoi($_POST['hanh_dong'] ?? 'doi_trang_thai');
     $lich = $id ? timLichCoQuyen($id, $nd) : null;
     if ($lich === null) {
         camTruyCap();
     }
+
+    if ($hd === 'doi_gio' && $coTheXuLy) {
+        if (!in_array($lich['trang_thai'], ['cho_duyet', 'da_xac_nhan'], true)) {
+            $_SESSION['flash_loi'] = 'Không thể đổi giờ cho lịch hẹn đã hoàn thành hoặc đã hủy.';
+        } else {
+            $ngayMoi = trim(chuoi($_POST['ngay_hen'] ?? ''));
+            $gioMoi  = trim(chuoi($_POST['gio_hen'] ?? ''));
+            $lyDoDoi = trim(chuoi($_POST['ly_do_doi'] ?? ''));
+            $dtMoi   = DateTimeImmutable::createFromFormat('!Y-m-d', $ngayMoi);
+            $homNay  = new DateTimeImmutable('today');
+
+            if (!$dtMoi || $dtMoi->format('Y-m-d') !== $ngayMoi || $dtMoi < $homNay) {
+                $_SESSION['flash_loi'] = 'Ngày hẹn mới phải hợp lệ và từ hôm nay trở đi.';
+            } elseif (!in_array($gioMoi, ['08:30', '09:30', '14:00', '15:30', '17:00'], true)) {
+                $_SESSION['flash_loi'] = 'Khung giờ hẹn mới không hợp lệ.';
+            } else {
+                $ghiChuMoi = trim((string) $lich['ghi_chu']);
+                if ($lyDoDoi !== '') {
+                    $ghiChuMoi = mb_substr(trim($ghiChuMoi . "\n[Đổi giờ hẹn]: " . $lyDoDoi), 0, 500);
+                }
+                db()->prepare('UPDATE lich_hen SET ngay_hen = ?, gio_hen = ?, ghi_chu = ? WHERE id = ?')
+                    ->execute([$ngayMoi, $gioMoi, $ghiChuMoi, $id]);
+                $_SESSION['flash'] = "Đã đổi lịch hẹn #$id sang $ngayMoi lúc $gioMoi.";
+            }
+        }
+        header('Location: lich-hen.php?id=' . $id);
+        exit;
+    }
+
+    $tt = chuoi($_POST['trang_thai'] ?? '');
 
     $hopLe = in_array($tt, $chuyenTiep[$lich['trang_thai']] ?? [], true);
     if (!$coTheXuLy) {
@@ -229,6 +259,32 @@ require __DIR__ . '/inc/header.php';
             <?php endforeach; ?>
           </select>
           <button type="submit" class="nut nut--chinh">Cập nhật trạng thái</button>
+        </form>
+
+        <form method="post" action="lich-hen.php" class="hop mt-2">
+          <?= csrfField() ?>
+          <input type="hidden" name="hanh_dong" value="doi_gio">
+          <input type="hidden" name="id" value="<?= (int) $chiTiet['id'] ?>">
+          <strong>🕒 Đổi ngày / giờ hẹn xem phòng</strong>
+          <div class="luoi-3 mt-1">
+            <div class="nhom-o mb-0">
+              <label for="ngay_hen_moi">Ngày hẹn mới</label>
+              <input class="o-nhap" type="date" id="ngay_hen_moi" name="ngay_hen" min="<?= date('Y-m-d') ?>" value="<?= e($chiTiet['ngay_hen']) ?>" required>
+            </div>
+            <div class="nhom-o mb-0">
+              <label for="gio_hen_moi">Giờ hẹn mới</label>
+              <select class="o-nhap" id="gio_hen_moi" name="gio_hen">
+                <?php foreach (['08:30', '09:30', '14:00', '15:30', '17:00'] as $g): ?>
+                  <option value="<?= $g ?>" <?= $chiTiet['gio_hen'] === $g ? 'selected' : '' ?>><?= $g ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="nhom-o mb-0">
+              <label for="ly_do_doi">Ghi chú cho sinh viên</label>
+              <input class="o-nhap" type="text" id="ly_do_doi" name="ly_do_doi" placeholder="VD: Chủ trọ bận sáng, dời sang chiều...">
+            </div>
+          </div>
+          <button type="submit" class="nut nut--cam nut--nho mt-1">Lưu giờ hẹn mới</button>
         </form>
       <?php elseif (!$coTheXuLy && $chiTiet['trang_thai'] === 'cho_duyet'): ?>
         <form method="post" action="lich-hen.php" class="mt-2" data-xac-nhan="Bạn chắc chắn muốn hủy lịch hẹn này?">

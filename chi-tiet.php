@@ -1,7 +1,8 @@
 <?php
 /**
- * chi-tiet.php — Chi tiết phòng trọ (?id=): gallery nhiều ảnh, đếm lượt xem,
- * yêu thích (CSDL), đặt lịch hẹn, và đánh giá / bình luận của sinh viên.
+ * chi-tiet.php — Chi tiết phòng trọ (?id=): gallery nhiều ảnh, video thực tế, bản đồ vị trí,
+ * chi phí phụ minh bạch (cọc/điện/nước/wifi/rác/gửi xe), tích xanh xác thực, đặt lịch,
+ * đặt cọc QR, yêu thích, so sánh, đánh giá 1-5 sao và báo cáo tin vi phạm.
  */
 require __DIR__ . '/inc/config.php';
 
@@ -24,36 +25,65 @@ if ($p === null || ($p->trangThai !== 'da_duyet' && !$duocXemChuaDuyet)) {
     exit;
 }
 
-// Xử lý gửi đánh giá / bình luận
+// Xử lý POST: gửi đánh giá hoặc báo cáo vi phạm
 $loiDg = [];
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && chuoi($_POST['hanh_dong'] ?? '') === 'danh_gia') {
-    if ($nd === null) {
-        $_SESSION['sau_dang_nhap'] = '/chi-tiet.php?id=' . $p->id;
-        $_SESSION['flash_loi'] = 'Vui lòng đăng nhập tài khoản sinh viên để gửi đánh giá.';
-        header('Location: dang-nhap.php');
-        exit;
-    }
-    $ndDg = yeuCauChucNang('danh_gia');
-    if ($p->trangThai !== 'da_duyet') {
-        camTruyCap();
+$loiBc = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $hd = chuoi($_POST['hanh_dong'] ?? '');
+
+    if ($hd === 'danh_gia') {
+        if ($nd === null) {
+            $_SESSION['sau_dang_nhap'] = '/chi-tiet.php?id=' . $p->id;
+            $_SESSION['flash_loi'] = 'Vui lòng đăng nhập tài khoản sinh viên để gửi đánh giá.';
+            header('Location: dang-nhap.php');
+            exit;
+        }
+        $ndDg = yeuCauChucNang('danh_gia');
+        if ($p->trangThai !== 'da_duyet') {
+            camTruyCap();
+        }
+        $soSao   = filter_var($_POST['so_sao'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
+        $noiDung = trim(chuoi($_POST['noi_dung'] ?? ''));
+
+        if ($soSao === false) {
+            $loiDg['so_sao'] = 'Vui lòng chọn số sao từ 1 đến 5.';
+        }
+        if (mb_strlen($noiDung) < 5 || mb_strlen($noiDung) > 1000) {
+            $loiDg['noi_dung'] = 'Nội dung đánh giá dài từ 5 – 1000 ký tự.';
+        }
+        if (!$loiDg) {
+            db()->prepare('INSERT INTO danh_gia (phong_tro_id, nguoi_dung_id, so_sao, noi_dung) VALUES (?, ?, ?, ?)')
+                ->execute([$p->id, $ndDg['id'], $soSao, $noiDung]);
+            $_SESSION['flash'] = 'Cảm ơn bạn đã gửi đánh giá phòng trọ!';
+            header('Location: chi-tiet.php?id=' . $p->id . '#danh-gia');
+            exit;
+        }
     }
 
-    $soSao   = filter_var($_POST['so_sao'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
-    $noiDung = trim(chuoi($_POST['noi_dung'] ?? ''));
+    if ($hd === 'bao_cao') {
+        if ($nd === null) {
+            $_SESSION['sau_dang_nhap'] = '/chi-tiet.php?id=' . $p->id;
+            $_SESSION['flash_loi'] = 'Vui lòng đăng nhập tài khoản sinh viên để gửi báo cáo vi phạm.';
+            header('Location: dang-nhap.php');
+            exit;
+        }
+        $ndBc = yeuCauChucNang('bao_cao');
+        $lyDo    = trim(chuoi($_POST['ly_do'] ?? ''));
+        $chiTiet = trim(chuoi($_POST['chi_tiet'] ?? ''));
 
-    if ($soSao === false) {
-        $loiDg['so_sao'] = 'Vui lòng chọn số sao từ 1 đến 5.';
-    }
-    if (mb_strlen($noiDung) < 5 || mb_strlen($noiDung) > 1000) {
-        $loiDg['noi_dung'] = 'Nội dung đánh giá dài từ 5 – 1000 ký tự.';
-    }
-
-    if (!$loiDg) {
-        db()->prepare('INSERT INTO danh_gia (phong_tro_id, nguoi_dung_id, so_sao, noi_dung) VALUES (?, ?, ?, ?)')
-            ->execute([$p->id, $ndDg['id'], $soSao, $noiDung]);
-        $_SESSION['flash'] = 'Cảm ơn bạn đã gửi đánh giá phòng trọ!';
-        header('Location: chi-tiet.php?id=' . $p->id . '#danh-gia');
-        exit;
+        if ($lyDo === '' || mb_strlen($lyDo) > 150) {
+            $loiBc['ly_do'] = 'Vui lòng chọn lý do báo cáo.';
+        }
+        if (mb_strlen($chiTiet) < 10 || mb_strlen($chiTiet) > 1000) {
+            $loiBc['chi_tiet'] = 'Mô tả chi tiết vi phạm từ 10 – 1000 ký tự.';
+        }
+        if (!$loiBc) {
+            db()->prepare('INSERT INTO bao_cao (phong_tro_id, nguoi_dung_id, ly_do, chi_tiet) VALUES (?, ?, ?, ?)')
+                ->execute([$p->id, $ndBc['id'], $lyDo, $chiTiet]);
+            $_SESSION['flash'] = 'Đã gửi báo cáo vi phạm tới Quản trị viên để kiểm tra và xử lý.';
+            header('Location: chi-tiet.php?id=' . $p->id . '#bao-cao');
+            exit;
+        }
     }
 }
 
@@ -79,7 +109,7 @@ if ($p->trangThai === 'da_duyet') {
     ]);
 }
 
-// Ảnh gallery (ảnh chính + ảnh phụ)
+// Ảnh gallery
 $stAnh = db()->prepare('SELECT duong_dan FROM anh_phong WHERE phong_tro_id = ? ORDER BY id');
 $stAnh->execute([$p->id]);
 $dsAnhPhu = $stAnh->fetchAll(PDO::FETCH_COLUMN);
@@ -112,14 +142,21 @@ $diemTb = $dsDanhGia
 
 $cungLoai  = $kho->cungDanhMuc($p->danhMucId, $p->id, 3);
 $choDatHen = duocDungDanhSachHen($nd);
+[$nhanTt, $lopTt] = $p->nhanTinhTrang();
+$videoEmbed = $p->urlNhungYoutube();
+
+$duLieuBanDo = [
+    'phong' => [$p->jsonSerialize()],
+];
 
 $tbOk  = $_SESSION['flash'] ?? '';
 $tbLoi = $_SESSION['flash_loi'] ?? '';
 unset($_SESSION['flash'], $_SESSION['flash_loi']);
 
-$tieuDe  = $p->tieuDe;
-$trang   = 'danh-sach';
-$jsTrang = ['js/dat-lich.js'];
+$tieuDe    = $p->tieuDe;
+$trang     = 'danh-sach';
+$dungBanDo = ($p->viDo !== null && $p->kinhDo !== null);
+$jsTrang   = $dungBanDo ? ['js/dat-lich.js', 'js/ban-do.js'] : ['js/dat-lich.js'];
 require __DIR__ . '/inc/header.php';
 ?>
 
@@ -128,12 +165,8 @@ require __DIR__ . '/inc/header.php';
     <a class="nut nut--vien nut--nho" href="danh-sach.php">← Quay lại danh sách phòng</a>
   </p>
 
-  <?php if ($tbOk): ?>
-    <div class="thong-bao thong-bao--ok"><?= e($tbOk) ?></div>
-  <?php endif; ?>
-  <?php if ($tbLoi): ?>
-    <div class="thong-bao thong-bao--loi"><?= e($tbLoi) ?></div>
-  <?php endif; ?>
+  <?php if ($tbOk): ?><div class="thong-bao thong-bao--ok"><?= e($tbOk) ?></div><?php endif; ?>
+  <?php if ($tbLoi): ?><div class="thong-bao thong-bao--loi"><?= e($tbLoi) ?></div><?php endif; ?>
 
   <?php if ($p->trangThai !== 'da_duyet'): ?>
     <div class="thong-bao thong-bao--loi">
@@ -158,13 +191,12 @@ require __DIR__ . '/inc/header.php';
       <?php endif; ?>
 
       <div class="flex-hang mt-2">
+        <?php if ($p->daXacThuc): ?>
+          <span class="nhan nhan--xac-thuc">✓ Phòng đã xác thực</span>
+        <?php endif; ?>
         <span class="nhan nhan--toi"><?= e($p->tenDanhMuc) ?></span>
         <span class="nhan nhan--xanh">Quận <?= e($p->tenQuan) ?></span>
-        <?php if ($p->soLuongTrong > 0): ?>
-          <span class="nhan nhan--xanh">Còn <?= $p->soLuongTrong ?> phòng trống</span>
-        <?php else: ?>
-          <span class="nhan nhan--do">Đã hết phòng</span>
-        <?php endif; ?>
+        <span class="nhan <?= e($lopTt) ?>"><?= e($nhanTt) ?></span>
         <span class="chu-nho">👁️ <?= $p->luotXem ?> lượt xem</span>
         <?php if ($diemTb !== null): ?>
           <span class="nhan nhan--cam">⭐ <?= $diemTb ?>/5 (<?= count($dsDanhGia) ?> đánh giá)</span>
@@ -175,11 +207,12 @@ require __DIR__ . '/inc/header.php';
       <p class="the-phong__dia-chi">📍 <?= e($p->diaChi) ?>, Q. <?= e($p->tenQuan) ?>, TP. Đà Nẵng</p>
       <p class="chu-nho">🎓 <?= e($p->khoangCach) ?></p>
 
-      <div class="khung-bang mt-2">
+      <h2 class="mt-2">Bảng chi phí minh bạch</h2>
+      <div class="khung-bang mt-1">
         <table class="bang">
           <thead>
             <tr>
-              <th>Thông số</th>
+              <th>Khoản chi phí / Thông số</th>
               <th>Chi tiết</th>
             </tr>
           </thead>
@@ -189,16 +222,32 @@ require __DIR__ . '/inc/header.php';
               <td><strong class="chu-xanh"><?= number_format($p->gia, 0, ',', '.') ?> đ/tháng</strong></td>
             </tr>
             <tr>
+              <td>Tiền cọc giữ phòng</td>
+              <td><strong><?= number_format($p->tienCoc, 0, ',', '.') ?> đ</strong></td>
+            </tr>
+            <tr>
               <td>Diện tích</td>
               <td><?= e($p->dienTich) ?> m²</td>
             </tr>
             <tr>
               <td>Giá điện sinh hoạt</td>
-              <td><?= number_format($p->giaDien, 0, ',', '.') ?> đ/kWh</td>
+              <td><?= $p->giaDien > 0 ? number_format($p->giaDien, 0, ',', '.') . ' đ/kWh' : 'Đã bao gồm trọn gói' ?></td>
             </tr>
             <tr>
               <td>Giá nước sinh hoạt</td>
-              <td><?= number_format($p->giaNuoc, 0, ',', '.') ?> đ/người/tháng</td>
+              <td><?= $p->giaNuoc > 0 ? number_format($p->giaNuoc, 0, ',', '.') . ' đ/người/tháng' : 'Đã bao gồm trọn gói' ?></td>
+            </tr>
+            <tr>
+              <td>Phí Wifi / Internet</td>
+              <td><?= $p->phiWifi > 0 ? number_format($p->phiWifi, 0, ',', '.') . ' đ/tháng' : 'Miễn phí' ?></td>
+            </tr>
+            <tr>
+              <td>Phí vệ sinh / Rác</td>
+              <td><?= $p->phiRac > 0 ? number_format($p->phiRac, 0, ',', '.') . ' đ/tháng' : 'Miễn phí' ?></td>
+            </tr>
+            <tr>
+              <td>Phí gửi xe</td>
+              <td><?= $p->phiGuiXe > 0 ? number_format($p->phiGuiXe, 0, ',', '.') . ' đ/xe/tháng' : 'Miễn phí' ?></td>
             </tr>
             <tr>
               <td>Tiện ích có sẵn</td>
@@ -210,29 +259,45 @@ require __DIR__ . '/inc/header.php';
 
       <h2 class="mt-3">Mô tả chi tiết</h2>
       <p class="doan-dai"><?= nl2br(e($p->moTa ?: 'Phòng trọ sạch sẽ, an ninh, phù hợp sinh viên Đà Nẵng.')) ?></p>
+
+      <?php if ($videoEmbed): ?>
+        <h2 class="mt-3">🎬 Video thực tế phòng trọ</h2>
+        <div class="mt-1" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:0.75rem">
+          <iframe src="<?= e($videoEmbed) ?>" title="Video phòng trọ" allowfullscreen
+                  style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"></iframe>
+        </div>
+      <?php elseif ($p->videoUrl): ?>
+        <p class="mt-2"><a class="nut nut--vien nut--nho" href="<?= e($p->videoUrl) ?>" target="_blank" rel="noopener noreferrer">🎬 Xem video thực tế →</a></p>
+      <?php endif; ?>
+
+      <?php if ($dungBanDo): ?>
+        <h2 class="mt-3">🗺️ Vị trí trên bản đồ Đà Nẵng</h2>
+        <div id="ban-do-phong" class="ban-do mt-1" style="height:320px" data-ban-do="<?= e(json_encode($duLieuBanDo, JSON_UNESCAPED_UNICODE)) ?>"></div>
+      <?php endif; ?>
     </article>
 
     <aside class="hop">
       <p class="the-phong__gia"><?= e(vnd($p->gia)) ?> <span>/tháng</span></p>
+      <p class="chu-nho">Tiền cọc: <strong><?= e(vnd($p->tienCoc)) ?></strong></p>
       <p class="chu-nho mt-1">Chủ trọ: <strong><?= e($p->tenChuTro) ?></strong></p>
       <?php
       $sdtLienHe = preg_replace('/\D+/', '', $p->sdtChuTro) ?: '0799860146';
       ?>
       <p class="chu-nho">Điện thoại: <strong><?= e($sdtLienHe) ?></strong></p>
       <div class="flex-hang mt-1">
-        <a class="nut nut--chinh nut--nho" href="tel:<?= e($sdtLienHe) ?>">📞 Gọi chủ trọ</a>
-        <a class="nut nut--cam nut--nho" href="https://zalo.me/0901150871" target="_blank" rel="noopener noreferrer">💬 Nhắn Zalo</a>
+        <a class="nut nut--chinh nut--nho" href="tel:<?= e($sdtLienHe) ?>" data-dem-lien-he="<?= $p->id ?>">📞 Gọi chủ trọ</a>
+        <a class="nut nut--cam nut--nho" href="https://zalo.me/0901150871" target="_blank" rel="noopener noreferrer" data-dem-lien-he="<?= $p->id ?>">💬 Nhắn Zalo</a>
       </div>
 
       <hr class="mt-2 mb-2">
 
       <?php if ($p->trangThai !== 'da_duyet'): ?>
-        <div class="thong-bao thong-bao--loi">Phòng chưa được duyệt công khai nên tạm chưa thể đặt lịch hẹn.</div>
-      <?php elseif ($p->soLuongTrong > 0 && !$choDatHen): ?>
+        <div class="thong-bao thong-bao--loi">Phòng chưa được duyệt công khai nên tạm chưa thể đặt lịch hoặc đặt cọc.</div>
+      <?php elseif ($p->soLuongTrong > 0 && $p->tinhTrangThue !== 'da_thue' && !$choDatHen): ?>
         <div class="thong-bao thong-bao--loi">
-          Tài khoản chủ trọ / quản trị không đặt lịch hẹn. Hãy dùng tài khoản sinh viên để đặt lịch xem phòng.
+          Tài khoản chủ trọ / quản trị không đặt lịch hẹn hay đặt cọc. Hãy dùng tài khoản sinh viên.
         </div>
-      <?php elseif ($p->soLuongTrong > 0): ?>
+      <?php elseif ($p->soLuongTrong > 0 && $p->tinhTrangThue !== 'da_thue'): ?>
         <form method="post" action="dat-lich.php" id="form-them-hen" data-phong-id="<?= $p->id ?>">
           <?= csrfField() ?>
           <input type="hidden" name="hanh_dong" value="them">
@@ -246,21 +311,86 @@ require __DIR__ . '/inc/header.php';
           </button>
         </form>
         <p id="ket-qua-them-hen" class="chu-nho mt-1" aria-live="polite"></p>
+
+        <!-- Đặt cọc giữ phòng trực tuyến qua QR / MoMo -->
+        <hr class="mt-2 mb-2">
+        <h3>💳 Đặt cọc giữ phòng ngay</h3>
+        <p class="chu-nho">Thanh toán cọc <strong><?= number_format($p->tienCoc ?: 500000, 0, ',', '.') ?> đ</strong> qua mã VietQR / MoMo.</p>
+        <?php if ($nd !== null && coQuyen('dat_coc', $nd)): ?>
+          <form method="post" action="dat-coc.php" class="mt-1">
+            <?= csrfField() ?>
+            <input type="hidden" name="hanh_dong" value="tao_coc">
+            <input type="hidden" name="phong_tro_id" value="<?= $p->id ?>">
+            <div class="nhom-o">
+              <label for="phuong_thuc_coc">Phương thức thanh toán</label>
+              <select class="o-nhap" id="phuong_thuc_coc" name="phuong_thuc">
+                <option value="vietqr">Chuyển khoản VietQR (MB Bank)</option>
+                <option value="momo">Ví điện tử MoMo</option>
+              </select>
+            </div>
+            <button type="submit" class="nut nut--tim">💳 Lấy mã QR đặt cọc giữ phòng</button>
+          </form>
+        <?php else: ?>
+          <a class="nut nut--tim nut--nho mt-1" href="dang-nhap.php">Đăng nhập sinh viên để đặt cọc QR</a>
+        <?php endif; ?>
       <?php else: ?>
         <div class="thong-bao thong-bao--loi">
           Rất tiếc, phòng này hiện đã được thuê hết. Bạn có thể chọn các phòng khác bên dưới.
         </div>
       <?php endif; ?>
 
-      <?php if ($p->trangThai === 'da_duyet' && ($nd === null || coQuyen('yeu_thich', $nd))): ?>
-        <form method="post" action="yeu-thich.php" class="mt-2">
-          <?= csrfField() ?>
-          <input type="hidden" name="id" value="<?= $p->id ?>">
-          <input type="hidden" name="quay_ve" value="chi-tiet">
-          <button type="submit" class="nut nut--vien">
-            <?= $daYeuThich ? '💖 Đã lưu yêu thích (Bấm để bỏ)' : '❤️ Lưu vào yêu thích' ?>
-          </button>
-        </form>
+      <div class="flex-hang mt-2">
+        <?php if ($p->trangThai === 'da_duyet' && ($nd === null || coQuyen('yeu_thich', $nd))): ?>
+          <form method="post" action="yeu-thich.php">
+            <?= csrfField() ?>
+            <input type="hidden" name="id" value="<?= $p->id ?>">
+            <input type="hidden" name="quay_ve" value="chi-tiet">
+            <button type="submit" class="nut nut--vien nut--nho">
+              <?= $daYeuThich ? '💖 Đã lưu yêu thích' : '❤️ Lưu yêu thích' ?>
+            </button>
+          </form>
+        <?php endif; ?>
+
+        <?php if ($p->trangThai === 'da_duyet'): ?>
+          <form method="post" action="so-sanh.php">
+            <?= csrfField() ?>
+            <input type="hidden" name="hanh_dong" value="them">
+            <input type="hidden" name="id" value="<?= $p->id ?>">
+            <input type="hidden" name="quay_ve" value="chi-tiet">
+            <button type="submit" class="nut nut--vien nut--nho">⚖️ So sánh phòng</button>
+          </form>
+        <?php endif; ?>
+      </div>
+
+      <!-- Báo cáo tin đăng vi phạm -->
+      <?php if ($p->trangThai === 'da_duyet' && ($nd === null || coQuyen('bao_cao', $nd))): ?>
+        <details class="mt-2" id="bao-cao">
+          <summary class="chu-do chu-nho" style="cursor:pointer;font-weight:700">🚩 Báo cáo tin đăng sai sự thật / lừa đảo</summary>
+          <?php if ($nd === null): ?>
+            <p class="chu-nho mt-1">Vui lòng <a class="chu-xanh" href="dang-nhap.php"><strong>đăng nhập sinh viên</strong></a> để gửi báo cáo vi phạm.</p>
+          <?php else: ?>
+            <form method="post" action="chi-tiet.php?id=<?= $p->id ?>#bao-cao" class="mt-1">
+              <?= csrfField() ?>
+              <input type="hidden" name="hanh_dong" value="bao_cao">
+              <div class="nhom-o">
+                <label for="ly_do_bc">Lý do *</label>
+                <select class="o-nhap" id="ly_do_bc" name="ly_do">
+                  <option value="Giá phòng / điện nước sai thực tế">Giá phòng / điện nước sai thực tế</option>
+                  <option value="Ảnh phòng giả / không đúng hiện trạng">Ảnh phòng giả / không đúng hiện trạng</option>
+                  <option value="Dấu hiệu lừa đảo tiền cọc / môi giới">Dấu hiệu lừa đảo tiền cọc / môi giới</option>
+                  <option value="Phòng đã hết nhưng không cập nhật">Phòng đã hết nhưng không cập nhật</option>
+                </select>
+                <?php if (isset($loiBc['ly_do'])): ?><span class="loi-o"><?= e($loiBc['ly_do']) ?></span><?php endif; ?>
+              </div>
+              <div class="nhom-o">
+                <label for="chi_tiet_bc">Mô tả chi tiết *</label>
+                <textarea class="o-nhap" id="chi_tiet_bc" name="chi_tiet" rows="2" placeholder="Ghi rõ thông tin bạn phát hiện sai lệch..." required><?= e($_POST['chi_tiet'] ?? '') ?></textarea>
+                <?php if (isset($loiBc['chi_tiet'])): ?><span class="loi-o"><?= e($loiBc['chi_tiet']) ?></span><?php endif; ?>
+              </div>
+              <button type="submit" class="nut nut--do nut--nho">Gửi báo cáo cho Admin</button>
+            </form>
+          <?php endif; ?>
+        </details>
       <?php endif; ?>
     </aside>
   </div>

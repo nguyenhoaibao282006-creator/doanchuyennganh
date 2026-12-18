@@ -1,10 +1,9 @@
--- database/seed.sql — Dữ liệu mẫu chuẩn Đà Nẵng (chạy sau schema.sql)
--- Mật khẩu của mọi tài khoản thử: matkhau123
+
 SET NAMES utf8mb4;
 USE ltweb_nhom05;
 
 INSERT INTO nguoi_dung (id, email, ho_ten, sdt, mat_khau, vai_tro) VALUES
-(1, 'admin@ued.vn', 'Quản trị viên', '0905999888', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'quan_tri'),
+(1ltweb_nhom05, 'admin@ued.vn', 'Quản trị viên', '0905999888', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'quan_tri'),
 (2, 'lan@ued.vn', 'Nguyễn Thị Lan', '0905111222', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'khach_hang'),
 (3, 'an@ued.vn', 'Nguyễn Hoài Bảo', '0905123456', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'khach_hang'),
 (4, 'nguyenhoaibao@gmail.com', 'Nguyễn Hoài Bảo', '0799860146', '$2y$10$HIzSJbpGvrZH/ERkz0y4EujutY10fgK.EmCDQ0zLAgNLgw4WsE0yG', 'chu_tro');
@@ -24,15 +23,15 @@ INSERT INTO quan_huyen (id, ten) VALUES
 (5, 'Cẩm Lệ'),
 (6, 'Sơn Trà');
 
-INSERT INTO truong_dh (id, ma_truong, ten, quan_huyen_id) VALUES
-(1, 'UED', 'ĐH Sư Phạm - ĐHĐN', 1),
-(2, 'DUT', 'ĐH Bách Khoa - ĐHĐN', 1),
-(3, 'DUE', 'ĐH Kinh tế - ĐHĐN', 4),
-(4, 'UFL', 'ĐH Ngoại ngữ - ĐHĐN', 5),
-(5, 'UTE', 'ĐH Sư phạm Kỹ thuật - ĐHĐN', 2),
-(6, 'VKU', 'ĐH CNTT & TT Việt - Hàn (VKU)', 4),
-(7, 'DTU', 'ĐH Duy Tân', 2),
-(8, 'DAU', 'ĐH Kiến trúc Đà Nẵng', 2);
+INSERT INTO truong_dh (id, ma_truong, ten, quan_huyen_id, vi_do, kinh_do) VALUES
+(1, 'UED', 'ĐH Sư Phạm - ĐHĐN', 1, 16.0609000, 108.1592000),
+(2, 'DUT', 'ĐH Bách Khoa - ĐHĐN', 1, 16.0738000, 108.1499000),
+(3, 'DUE', 'ĐH Kinh tế - ĐHĐN', 4, 16.0472000, 108.2427000),
+(4, 'UFL', 'ĐH Ngoại ngữ - ĐHĐN', 5, 16.0249000, 108.2102000),
+(5, 'UTE', 'ĐH Sư phạm Kỹ thuật - ĐHĐN', 2, 16.0777000, 108.2136000),
+(6, 'VKU', 'ĐH CNTT & TT Việt - Hàn (VKU)', 4, 15.9752000, 108.2532000),
+(7, 'DTU', 'ĐH Duy Tân', 2, 16.0602000, 108.2098000),
+(8, 'DAU', 'ĐH Kiến trúc Đà Nẵng', 2, 16.0322000, 108.2212000);
 
 -- 32 phòng trọ thực tế tại TP. Đà Nẵng (bao gồm phòng hết chỗ, phòng có dấu nháy đơn, phòng có 50%)
 INSERT INTO phong_tro (id, danh_muc_id, quan_huyen_id, nguoi_dung_id, tieu_de, gia, dien_tich, dia_chi, gia_dien, gia_nuoc, khoang_cach, so_luong_trong, anh, mo_ta, tien_ich) VALUES
@@ -103,6 +102,21 @@ INSERT INTO tien_ich (ten) VALUES
 ('WC riêng'), ('Có gác lửng'), ('Wifi miễn phí'), ('Máy lạnh'),
 ('Máy giặt'), ('Ban công'), ('Bếp riêng'), ('Giờ tự do'),
 ('Không chung chủ'), ('Có chỗ để xe'), ('Khóa vân tay'), ('Thang máy');
+
+-- Cập nhật tọa độ mẫu, chi phí phụ, tình trạng thuê & tích xanh xác thực cho 32 phòng mẫu
+UPDATE phong_tro SET
+  vi_do = CASE quan_huyen_id
+    WHEN 1 THEN 16.0650 WHEN 2 THEN 16.0600 WHEN 3 THEN 16.0680
+    WHEN 4 THEN 16.0420 WHEN 5 THEN 16.0250 ELSE 16.0640 END + ((id % 7) - 3) * 0.0028,
+  kinh_do = CASE quan_huyen_id
+    WHEN 1 THEN 108.1550 WHEN 2 THEN 108.2150 WHEN 3 THEN 108.1880
+    WHEN 4 THEN 108.2440 WHEN 5 THEN 108.2090 ELSE 108.2360 END + ((id % 5) - 2) * 0.0031,
+  tien_coc = IF(gia >= 2500000, gia, ROUND(gia * 0.5 / 100000) * 100000),
+  phi_wifi = IF(id % 3 = 0, 50000, 0),
+  phi_rac = 20000,
+  phi_gui_xe = IF(id % 4 = 0, 100000, 0),
+  tinh_trang_thue = IF(so_luong_trong = 0, 'da_thue', 'con_trong'),
+  da_xac_thuc = IF(id IN (1, 2, 3, 5, 9, 10, 12, 15, 18, 21), 1, 0);
 
 INSERT INTO tv_luu_but (mssv, ten_khach, loi_nhan) VALUES
 ('24CNTT2001', 'ThS. Nguyễn Trần Quốc Vinh', 'Giao diện website tìm trọ Đà Nẵng rất trực quan và hữu ích cho sinh viên!'),

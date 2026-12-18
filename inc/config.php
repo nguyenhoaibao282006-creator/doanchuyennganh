@@ -27,10 +27,11 @@ require_once __DIR__ . '/csrf.php';
 if (!headers_sent()) {
     header(
         "Content-Security-Policy: default-src 'self'; "
-        . "script-src 'self'; "
-        . "style-src 'self'; "
-        . "img-src 'self' https://images.unsplash.com data:; "
+        . "script-src 'self' https://unpkg.com; "
+        . "style-src 'self' 'unsafe-inline' https://unpkg.com; "
+        . "img-src 'self' https://images.unsplash.com https://*.tile.openstreetmap.org https://unpkg.com https://img.vietqr.io data:; "
         . "connect-src 'self' https://api.open-meteo.com; "
+        . "frame-src https://www.youtube.com https://www.youtube-nocookie.com; "
         . "object-src 'none'; base-uri 'self'; "
         . "form-action 'self'; frame-ancestors 'none'"
     );

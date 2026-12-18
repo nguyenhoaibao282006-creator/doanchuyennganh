@@ -37,6 +37,22 @@ document.querySelectorAll('form[data-xac-nhan]').forEach((form) => {
   });
 });
 
+// Ghi nhận lượt liên hệ khi bấm Gọi chủ trọ / Nhắn Zalo
+document.querySelectorAll('[data-dem-lien-he]').forEach((link) => {
+  link.addEventListener('click', () => {
+    const id = Number(link.dataset.demLienHe);
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    if (id > 0) {
+      fetch('api/dem-lien-he.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ id }),
+        keepalive: true,
+      }).catch(() => {});
+    }
+  });
+});
+
 // Chuyển ảnh chính trong gallery trang chi tiết phòng
 const anhChinh = document.getElementById('anh-chinh-phong');
 if (anhChinh) {

@@ -105,13 +105,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      quan_huyen_id = :quan_huyen_id,
                      tieu_de = :tieu_de,
                      gia = :gia,
+                     tien_coc = :tien_coc,
                      dien_tich = :dien_tich,
                      dia_chi = :dia_chi,
+                     vi_do = COALESCE(:vi_do, vi_do),
+                     kinh_do = COALESCE(:kinh_do, kinh_do),
                      gia_dien = :gia_dien,
                      gia_nuoc = :gia_nuoc,
+                     phi_wifi = :phi_wifi,
+                     phi_rac = :phi_rac,
+                     phi_gui_xe = :phi_gui_xe,
                      khoang_cach = :khoang_cach,
                      so_luong_trong = :so_luong_trong,
+                     tinh_trang_thue = :tinh_trang_thue,
                      anh = :anh,
+                     video_url = :video_url,
                      mo_ta = :mo_ta,
                      tien_ich = :tien_ich,
                      trang_thai = :trang_thai,
@@ -222,6 +230,22 @@ require __DIR__ . '/inc/header.php';
 
       <div class="luoi-2">
         <div class="nhom-o">
+          <label for="tien_coc">Tiền cọc giữ phòng (VNĐ)</label>
+          <input class="o-nhap" type="number" id="tien_coc" name="tien_coc" value="<?= e($f['tien_coc'] ?? 1000000) ?>">
+          <?php if (isset($loi['tien_coc'])): ?><span class="loi-o"><?= e($loi['tien_coc']) ?></span><?php endif; ?>
+        </div>
+        <div class="nhom-o">
+          <label for="tinh_trang_thue">Tình trạng phòng</label>
+          <select class="o-nhap" id="tinh_trang_thue" name="tinh_trang_thue">
+            <option value="con_trong" <?= ($f['tinh_trang_thue'] ?? '') === 'con_trong' ? 'selected' : '' ?>>Còn trống</option>
+            <option value="da_coc" <?= ($f['tinh_trang_thue'] ?? '') === 'da_coc' ? 'selected' : '' ?>>Đã đặt cọc</option>
+            <option value="da_thue" <?= ($f['tinh_trang_thue'] ?? '') === 'da_thue' ? 'selected' : '' ?>>Đã cho thuê</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="luoi-2">
+        <div class="nhom-o">
           <label for="gia_dien">Giá điện (đ/kWh)</label>
           <input class="o-nhap" type="number" id="gia_dien" name="gia_dien" value="<?= e($f['gia_dien'] ?? 3500) ?>">
           <?php if (isset($loi['gia_dien'])): ?><span class="loi-o"><?= e($loi['gia_dien']) ?></span><?php endif; ?>
@@ -231,6 +255,27 @@ require __DIR__ . '/inc/header.php';
           <input class="o-nhap" type="number" id="gia_nuoc" name="gia_nuoc" value="<?= e($f['gia_nuoc'] ?? 50000) ?>">
           <?php if (isset($loi['gia_nuoc'])): ?><span class="loi-o"><?= e($loi['gia_nuoc']) ?></span><?php endif; ?>
         </div>
+      </div>
+
+      <div class="luoi-3">
+        <div class="nhom-o">
+          <label for="phi_wifi">Phí Wifi (đ/tháng)</label>
+          <input class="o-nhap" type="number" id="phi_wifi" name="phi_wifi" value="<?= e($f['phi_wifi'] ?? 0) ?>">
+        </div>
+        <div class="nhom-o">
+          <label for="phi_rac">Phí rác / vệ sinh (đ/tháng)</label>
+          <input class="o-nhap" type="number" id="phi_rac" name="phi_rac" value="<?= e($f['phi_rac'] ?? 20000) ?>">
+        </div>
+        <div class="nhom-o">
+          <label for="phi_gui_xe">Phí gửi xe (đ/tháng)</label>
+          <input class="o-nhap" type="number" id="phi_gui_xe" name="phi_gui_xe" value="<?= e($f['phi_gui_xe'] ?? 0) ?>">
+        </div>
+      </div>
+
+      <div class="nhom-o">
+        <label for="video_url">Link Video thực tế YouTube (không bắt buộc)</label>
+        <input class="o-nhap" type="url" id="video_url" name="video_url" value="<?= e($f['video_url'] ?? '') ?>" placeholder="https://www.youtube.com/watch?v=...">
+        <?php if (isset($loi['video_url'])): ?><span class="loi-o"><?= e($loi['video_url']) ?></span><?php endif; ?>
       </div>
 
       <div class="nhom-o">

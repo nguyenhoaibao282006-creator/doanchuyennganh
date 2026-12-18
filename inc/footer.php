@@ -54,6 +54,9 @@ $goc ??= '';
     </div>
   </div>
 </footer>
+<?php if (!empty($dungBanDo)): ?>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<?php endif; ?>
 <script type="module" src="<?= e($goc) ?>js/main.js"></script>
 <?php if (!empty($jsTrang)): ?>
   <?php foreach ((array) $jsTrang as $tepJs): ?>

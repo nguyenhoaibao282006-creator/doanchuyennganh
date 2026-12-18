@@ -29,6 +29,9 @@ $menu = [
   <link rel="stylesheet" href="<?= e($goc) ?>css/03-bo-cuc.css">
   <link rel="stylesheet" href="<?= e($goc) ?>css/04-thanh-phan.css">
   <link rel="stylesheet" href="<?= e($goc) ?>css/05-tien-ich.css">
+  <?php if (!empty($dungBanDo)): ?>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <?php endif; ?>
 </head>
 <body class="trang">
 <header class="dau-trang">
@@ -61,6 +64,11 @@ $menu = [
       </nav>
 
       <div class="hanh-dong-header">
+        <?php $soSoSanh = is_array($_SESSION['so_sanh'] ?? null) ? count($_SESSION['so_sanh']) : 0; ?>
+        <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>so-sanh.php">
+          ⚖️ So sánh (<?= $soSoSanh ?>)
+        </a>
+
         <?php if (duocDungDanhSachHen($nd)): ?>
           <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>dat-lich.php" id="nut-dem-hen">
             📅 Danh sách hẹn (<span id="so-phong-hen"><?= $hen->soMon() ?></span>)
@@ -71,6 +79,9 @@ $menu = [
           <?php if (coQuyen('yeu_thich', $nd)): ?>
             <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>yeu-thich.php">
               ❤️ Yêu thích
+            </a>
+            <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>dat-coc.php">
+              💳 Đặt cọc
             </a>
           <?php endif; ?>
           <a class="nut nut--vien nut--nho" href="<?= e($goc) ?>lich-hen.php">

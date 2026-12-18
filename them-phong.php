@@ -19,19 +19,27 @@ $idTruong  = array_map('intval', array_column($dsTruong, 'id'));
 
 $loi = [];
 $f = [
-    'tieu_de'        => '',
-    'gia'            => 2000000,
-    'dien_tich'      => 22,
-    'dia_chi'        => '',
-    'danh_muc_id'    => $idDanhMuc[0] ?? 1,
-    'quan_huyen_id'  => $idQuan[0] ?? 1,
-    'gia_dien'       => 3500,
-    'gia_nuoc'       => 50000,
-    'so_luong_trong' => 2,
-    'khoang_cach'    => '300m đến ĐH Sư Phạm',
-    'tien_ich'       => ['WC riêng', 'Có gác lửng', 'Wifi miễn phí'],
-    'truong_dh'      => [],
-    'mo_ta'          => '',
+    'tieu_de'         => '',
+    'gia'             => 2000000,
+    'tien_coc'        => 1000000,
+    'dien_tich'       => 22,
+    'dia_chi'         => '',
+    'vi_do'           => '',
+    'kinh_do'         => '',
+    'danh_muc_id'     => $idDanhMuc[0] ?? 1,
+    'quan_huyen_id'   => $idQuan[0] ?? 1,
+    'gia_dien'        => 3500,
+    'gia_nuoc'        => 50000,
+    'phi_wifi'        => 0,
+    'phi_rac'         => 20000,
+    'phi_gui_xe'      => 0,
+    'so_luong_trong'  => 2,
+    'tinh_trang_thue' => 'con_trong',
+    'video_url'       => '',
+    'khoang_cach'     => '300m đến ĐH Sư Phạm',
+    'tien_ich'        => ['WC riêng', 'Có gác lửng', 'Wifi miễn phí'],
+    'truong_dh'       => [],
+    'mo_ta'           => '',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -55,16 +63,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $anhChinh = $anhDaLuu[0] ?? 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80';
         $trangThai = $nd['vai_tro'] === 'quan_tri' ? 'da_duyet' : 'cho_duyet';
 
+        // Tự gán tọa độ tâm quận nếu chủ trọ để trống
+        if ($du['vi_do'] === null || $du['kinh_do'] === null) {
+            $tamQuan = [
+                1 => [16.0650, 108.1550], 2 => [16.0600, 108.2150], 3 => [16.0680, 108.1880],
+                4 => [16.0420, 108.2440], 5 => [16.0250, 108.2090], 6 => [16.0640, 108.2360],
+            ];
+            [$du['vi_do'], $du['kinh_do']] = $tamQuan[$du['quan_huyen_id']] ?? [16.0544, 108.2022];
+        }
+
         $pdo = db();
         $pdo->beginTransaction();
         try {
             $st = $pdo->prepare(
                 'INSERT INTO phong_tro
-                 (danh_muc_id, quan_huyen_id, nguoi_dung_id, tieu_de, gia, dien_tich, dia_chi,
-                  gia_dien, gia_nuoc, khoang_cach, so_luong_trong, anh, mo_ta, tien_ich, trang_thai)
+                 (danh_muc_id, quan_huyen_id, nguoi_dung_id, tieu_de, gia, tien_coc, dien_tich, dia_chi,
+                  vi_do, kinh_do, gia_dien, gia_nuoc, phi_wifi, phi_rac, phi_gui_xe, khoang_cach,
+                  so_luong_trong, tinh_trang_thue, anh, video_url, mo_ta, tien_ich, trang_thai)
                  VALUES
-                 (:danh_muc_id, :quan_huyen_id, :nguoi_dung_id, :tieu_de, :gia, :dien_tich, :dia_chi,
-                  :gia_dien, :gia_nuoc, :khoang_cach, :so_luong_trong, :anh, :mo_ta, :tien_ich, :trang_thai)'
+                 (:danh_muc_id, :quan_huyen_id, :nguoi_dung_id, :tieu_de, :gia, :tien_coc, :dien_tich, :dia_chi,
+                  :vi_do, :kinh_do, :gia_dien, :gia_nuoc, :phi_wifi, :phi_rac, :phi_gui_xe, :khoang_cach,
+                  :so_luong_trong, :tinh_trang_thue, :anh, :video_url, :mo_ta, :tien_ich, :trang_thai)'
             );
             $st->execute($du + [
                 'nguoi_dung_id' => $nd['id'],
@@ -179,6 +198,22 @@ require __DIR__ . '/inc/header.php';
 
       <div class="luoi-2">
         <div class="nhom-o">
+          <label for="tien_coc">Tiền cọc giữ phòng (VNĐ)</label>
+          <input class="o-nhap" type="number" id="tien_coc" name="tien_coc" value="<?= e($f['tien_coc'] ?? 1000000) ?>">
+          <?php if (isset($loi['tien_coc'])): ?><span class="loi-o"><?= e($loi['tien_coc']) ?></span><?php endif; ?>
+        </div>
+        <div class="nhom-o">
+          <label for="tinh_trang_thue">Tình trạng phòng</label>
+          <select class="o-nhap" id="tinh_trang_thue" name="tinh_trang_thue">
+            <option value="con_trong" <?= ($f['tinh_trang_thue'] ?? '') === 'con_trong' ? 'selected' : '' ?>>Còn trống</option>
+            <option value="da_coc" <?= ($f['tinh_trang_thue'] ?? '') === 'da_coc' ? 'selected' : '' ?>>Đã đặt cọc</option>
+            <option value="da_thue" <?= ($f['tinh_trang_thue'] ?? '') === 'da_thue' ? 'selected' : '' ?>>Đã cho thuê</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="luoi-2">
+        <div class="nhom-o">
           <label for="gia_dien">Giá điện (đ/kWh)</label>
           <input class="o-nhap" type="number" id="gia_dien" name="gia_dien" value="<?= e($f['gia_dien'] ?? 3500) ?>">
           <?php if (isset($loi['gia_dien'])): ?><span class="loi-o"><?= e($loi['gia_dien']) ?></span><?php endif; ?>
@@ -188,6 +223,28 @@ require __DIR__ . '/inc/header.php';
           <input class="o-nhap" type="number" id="gia_nuoc" name="gia_nuoc" value="<?= e($f['gia_nuoc'] ?? 50000) ?>">
           <?php if (isset($loi['gia_nuoc'])): ?><span class="loi-o"><?= e($loi['gia_nuoc']) ?></span><?php endif; ?>
         </div>
+      </div>
+
+      <div class="luoi-3">
+        <div class="nhom-o">
+          <label for="phi_wifi">Phí Wifi (đ/tháng, 0 = Miễn phí)</label>
+          <input class="o-nhap" type="number" id="phi_wifi" name="phi_wifi" value="<?= e($f['phi_wifi'] ?? 0) ?>">
+        </div>
+        <div class="nhom-o">
+          <label for="phi_rac">Phí rác / vệ sinh (đ/tháng)</label>
+          <input class="o-nhap" type="number" id="phi_rac" name="phi_rac" value="<?= e($f['phi_rac'] ?? 20000) ?>">
+        </div>
+        <div class="nhom-o">
+          <label for="phi_gui_xe">Phí gửi xe (đ/tháng, 0 = Miễn phí)</label>
+          <input class="o-nhap" type="number" id="phi_gui_xe" name="phi_gui_xe" value="<?= e($f['phi_gui_xe'] ?? 0) ?>">
+        </div>
+      </div>
+      <?php if (isset($loi['phi_phu'])): ?><p class="loi-o mb-2"><?= e($loi['phi_phu']) ?></p><?php endif; ?>
+
+      <div class="nhom-o">
+        <label for="video_url">Link Video thực tế YouTube (không bắt buộc)</label>
+        <input class="o-nhap" type="url" id="video_url" name="video_url" value="<?= e($f['video_url'] ?? '') ?>" placeholder="https://www.youtube.com/watch?v=...">
+        <?php if (isset($loi['video_url'])): ?><span class="loi-o"><?= e($loi['video_url']) ?></span><?php endif; ?>
       </div>
 
       <div class="nhom-o">

@@ -30,13 +30,15 @@ $giaTu  = filter_var($_GET['giaTu'] ?? '', FILTER_VALIDATE_INT, $duong);
 $giaDen = filter_var($_GET['giaDen'] ?? ($_GET['gia'] ?? ''), FILTER_VALIDATE_INT, $duong);
 
 $loc = [
-    'q'      => trim(chuoi($_GET['q'] ?? '')),
-    'dm'     => filter_var($_GET['dm'] ?? '', FILTER_VALIDATE_INT, $duong),
-    'qh'     => filter_var($_GET['qh'] ?? '', FILTER_VALIDATE_INT, $duong),
-    'truong' => filter_var($_GET['truong'] ?? '', FILTER_VALIDATE_INT, $duong),
-    'giaTu'  => $giaTu,
-    'giaDen' => $giaDen,
-    'dtTu'   => filter_var($_GET['dtTu'] ?? '', FILTER_VALIDATE_FLOAT, ['options' => ['min_range' => 5]]),
+    'q'       => trim(chuoi($_GET['q'] ?? '')),
+    'dm'      => filter_var($_GET['dm'] ?? '', FILTER_VALIDATE_INT, $duong),
+    'qh'      => filter_var($_GET['qh'] ?? '', FILTER_VALIDATE_INT, $duong),
+    'truong'  => filter_var($_GET['truong'] ?? '', FILTER_VALIDATE_INT, $duong),
+    'banKinh' => filter_var($_GET['bk'] ?? '', FILTER_VALIDATE_FLOAT, ['options' => ['min_range' => 0.5, 'max_range' => 20]]) ?: null,
+    'giaTu'   => $giaTu,
+    'giaDen'  => $giaDen,
+    'dtTu'    => filter_var($_GET['dtTu'] ?? '', FILTER_VALIDATE_FLOAT, ['options' => ['min_range' => 5]]),
+    'xacThuc' => !empty($_GET['xt']) ? 1 : 0,
 ];
 $sx = chuoi($_GET['sx'] ?? 'moi');
 
