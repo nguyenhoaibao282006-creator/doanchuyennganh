@@ -10,7 +10,7 @@ $goc ??= '';
     <div class="chan-trang__luoi">
       <div>
         <div class="logo">
-          <span class="logo__icon" aria-hidden="true">🏠</span>
+          <img class="logo__icon" src="<?= e($goc) ?>favicon.svg" alt="" width="40" height="40">
           <span>
             <span class="logo__ten">Trọ <span>Sinh Viên</span></span>
             <span class="logo__phu">Đại học Đà Nẵng</span>

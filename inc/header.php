@@ -24,6 +24,8 @@ $menu = [
   <meta name="description" content="Website tìm kiếm và đặt lịch xem phòng trọ dành cho sinh viên tại TP. Đà Nẵng — Đồ án CNTT ĐH Sư Phạm Đà Nẵng.">
   <meta name="csrf-token" content="<?= csrfToken() ?>">
   <title><?= e($tieuDe) ?> | Trọ Sinh Viên Đà Nẵng</title>
+  <link rel="icon" type="image/svg+xml" href="<?= e($goc) ?>favicon.svg">
+  <link rel="shortcut icon" href="<?= e($goc) ?>favicon.svg">
   <link rel="stylesheet" href="<?= e($goc) ?>css/01-bien.css">
   <link rel="stylesheet" href="<?= e($goc) ?>css/02-chuan-hoa.css">
   <link rel="stylesheet" href="<?= e($goc) ?>css/03-bo-cuc.css">
@@ -37,7 +39,7 @@ $menu = [
 <header class="dau-trang">
   <div class="bao dau-trang__noi-dung">
     <a class="logo" href="<?= e($goc) ?>index.php" aria-label="Về trang chủ Trọ Sinh Viên Đà Nẵng">
-      <span class="logo__icon" aria-hidden="true">🏠</span>
+      <img class="logo__icon" src="<?= e($goc) ?>favicon.svg" alt="" width="40" height="40">
       <span>
         <span class="logo__ten">Trọ <span>Sinh Viên</span></span>
         <span class="logo__phu">Đại học Đà Nẵng</span>
