@@ -5,6 +5,7 @@
  *  - Chủ trọ / Admin: xác nhận đã nhận tiền cọc (tự đổi tình trạng phòng sang 'da_coc') hoặc hủy
  */
 require __DIR__ . '/inc/config.php';
+require __DIR__ . '/inc/thanh-toan.php';
 
 use App\Data\KhoPhongTro;
 
@@ -66,6 +67,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $_SESSION['flash'] = "Đã tạo mã đặt cọc #$maGd! Hãy quét mã QR bên dưới để giữ phòng.";
         header('Location: dat-coc.php?id=' . $cocId);
+        exit;
+    }
+
+    // Chỉ Chủ trọ (của phòng đó) hoặc Admin mới được bấm nút Giả lập Webhook ngân hàng báo tiền về (Demo)
+    if ($hd === 'mo_phong_webhook') {
+        $ndDuyet = yeuCauChucNang('xu_ly_dat_coc');
+        $cid = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $st = db()->prepare(
+            'SELECT dc.*, p.nguoi_dung_id AS chu_tro_id
+             FROM dat_coc dc
+             JOIN phong_tro p ON p.id = dc.phong_tro_id
+             WHERE dc.id = ?'
+        );
+        $st->execute([$cid ?: 0]);
+        $gd = $st->fetch();
+        $laChuPhong = $ndDuyet['vai_tro'] === 'chu_tro' && $gd && (int) $gd['chu_tro_id'] === (int) $ndDuyet['id'];
+
+        if (!$gd || (!$laAdmin && !$laChuPhong)) {
+            camTruyCap();
+        }
+
+        $noiDungGiaLap = 'MBVCB CHUYEN KHOAN ' . $gd['ma_giao_dich'] . ' DAT COC PHONG TRO';
+        $khop = xuLyBienDongThanhToan(db(), $noiDungGiaLap, (int) $gd['so_tien'], true);
+        if ($khop !== null) {
+            $_SESSION['flash'] = "⚡ Đã giả lập tín hiệu Webhook MB Bank cho mã #$khop (" . number_format((int) $gd['so_tien'], 0, ',', '.') . " đ) — hệ thống đã tự động xác nhận thành công!";
+        } else {
+            $_SESSION['flash_loi'] = 'Giao dịch này đã được xử lý hoặc đã hủy trước đó.';
+        }
+
+        $quayVe = chuoi($_POST['quay_ve'] ?? '');
+        header('Location: ' . ($quayVe === 'quan-tri' ? 'quan-tri.php#giao-dich-dat-coc' : "dat-coc.php?id=$cid"));
         exit;
     }
 
@@ -230,6 +262,12 @@ require __DIR__ . '/inc/header.php';
                 <button type="submit" class="nut nut--do">Hủy đặt cọc</button>
               </form>
             <?php elseif ($coTheDuyet && in_array($chiTiet['trang_thai'], ['cho_thanh_toan', 'da_chuyen_khoan'], true)): ?>
+              <form method="post" action="dat-coc.php">
+                <?= csrfField() ?>
+                <input type="hidden" name="hanh_dong" value="mo_phong_webhook">
+                <input type="hidden" name="id" value="<?= (int) $chiTiet['id'] ?>">
+                <button type="submit" class="nut nut--tim">⚡ Giả lập NH báo tiền về (Demo Webhook)</button>
+              </form>
               <form method="post" action="dat-coc.php">
                 <?= csrfField() ?>
                 <input type="hidden" name="hanh_dong" value="cap_nhat_coc">

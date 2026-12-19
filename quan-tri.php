@@ -511,6 +511,13 @@ require __DIR__ . '/inc/header.php';
                   <?php if (in_array($c['trang_thai'], ['cho_thanh_toan', 'da_chuyen_khoan'], true)): ?>
                     <form method="post" action="dat-coc.php">
                       <?= csrfField() ?>
+                      <input type="hidden" name="hanh_dong" value="mo_phong_webhook">
+                      <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
+                      <input type="hidden" name="quay_ve" value="quan-tri">
+                      <button type="submit" class="nut nut--tim nut--nho" title="Giả lập ngân hàng MB Bank báo biến động số dư qua Webhook">⚡ Giả lập NH báo tiền</button>
+                    </form>
+                    <form method="post" action="dat-coc.php">
+                      <?= csrfField() ?>
                       <input type="hidden" name="hanh_dong" value="cap_nhat_coc">
                       <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
                       <input type="hidden" name="trang_thai" value="da_xac_nhan">

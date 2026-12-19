@@ -1,9 +1,9 @@
 <?php
 /**
  * api/webhook-thanh-toan.php — Nhận Webhook biến động số dư tự động từ SePay / Casso (MB Bank 0901150871).
- * Khi tiền >= số tiền cọc về kèm mã giao dịch (VD: COC261219XXXXXX), tự động xác nhận Đã chuyển khoản & Đặt cọc thành công.
  */
 require __DIR__ . '/../inc/config.php';
+require __DIR__ . '/../inc/thanh-toan.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
@@ -18,7 +18,6 @@ if ($secret === '') {
     traJson(['loi' => 'Chưa cấu hình WEBHOOK_SECRET trên máy chủ'], 503);
 }
 
-// Xác thực khóa bí mật theo chuẩn SePay (Authorization: Apikey <KEY>) hoặc Casso (Secure-Token: <KEY>)
 $authHeader  = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 $tokenHeader = $_SERVER['HTTP_SECURE_TOKEN'] ?? '';
 $guiLen = '';
@@ -41,7 +40,6 @@ if (!is_array($payload)) {
     traJson(['loi' => 'JSON không hợp lệ'], 400);
 }
 
-// Chuẩn hóa danh sách giao dịch từ cả SePay (object đơn) và Casso (mảng data)
 $dsGiaoDich = [];
 if (isset($payload['data']) && is_array($payload['data'])) {
     foreach ($payload['data'] as $item) {
@@ -62,44 +60,13 @@ if (isset($payload['data']) && is_array($payload['data'])) {
 
 $pdo = db();
 $daXacNhan = [];
-
 foreach ($dsGiaoDich as $gd) {
-    if ($gd['loai'] !== 'in' || $gd['so_tien'] <= 0) {
+    if ($gd['loai'] !== 'in') {
         continue;
     }
-    if (!preg_match('/\b(COC[0-9A-Z]{6,20})\b/i', $gd['noi_dung'], $m)) {
-        continue;
-    }
-    $maGd = strtoupper($m[1]);
-
-    $pdo->beginTransaction();
-    try {
-        $st = $pdo->prepare('SELECT * FROM dat_coc WHERE ma_giao_dich = ? FOR UPDATE');
-        $st->execute([$maGd]);
-        $row = $st->fetch();
-
-        if ($row
-            && in_array($row['trang_thai'], ['cho_thanh_toan', 'da_chuyen_khoan'], true)
-            && $gd['so_tien'] >= (int) $row['so_tien']
-        ) {
-            $pdo->prepare("UPDATE dat_coc SET trang_thai = 'da_xac_nhan' WHERE id = ?")
-                ->execute([$row['id']]);
-            $pdo->prepare(
-                "UPDATE phong_tro
-                 SET so_luong_trong = IF(so_luong_trong > 0, so_luong_trong - 1, 0),
-                     tinh_trang_thue = IF(so_luong_trong <= 1, 'da_coc', 'con_trong')
-                 WHERE id = ?"
-            )->execute([$row['phong_tro_id']]);
-
-            $pdo->commit();
-            $daXacNhan[] = $maGd;
-            ghiLogBaoMat('webhook_coc_thanh_cong', ['ma_gd' => $maGd, 'so_tien' => $gd['so_tien']]);
-        } else {
-            $pdo->rollBack();
-        }
-    } catch (Throwable $e) {
-        $pdo->rollBack();
-        error_log('[WEBHOOK_ERROR] ' . $e->getMessage());
+    $khop = xuLyBienDongThanhToan($pdo, $gd['noi_dung'], $gd['so_tien'], false);
+    if ($khop !== null) {
+        $daXacNhan[] = $khop;
     }
 }
 
