@@ -2,7 +2,7 @@
 
 Đồ án Chuyên ngành — **Khoa Tin học, Trường Đại học Sư Phạm – Đại học Đà Nẵng**.
 - **Sinh viên thực hiện:** Nguyễn Hoài Bảo (Lớp `24CNTT2`)
-- **Giảng viên hướng dẫn:** ThS. Nguyễn Trần Quốc Vinh
+- **Giảng viên hướng dẫn:** TS. Nguyễn Trần Quốc Vinh
 - **Website trực tuyến (Render Cloud):** https://doanchuyennganh-zhxi.onrender.com
 
 ## Yêu cầu môi trường

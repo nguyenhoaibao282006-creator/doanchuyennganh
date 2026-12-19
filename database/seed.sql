@@ -119,5 +119,5 @@ UPDATE phong_tro SET
   da_xac_thuc = IF(id IN (1, 2, 3, 5, 9, 10, 12, 15, 18, 21), 1, 0);
 
 INSERT INTO tv_luu_but (mssv, ten_khach, loi_nhan) VALUES
-('24CNTT2001', 'ThS. Nguyễn Trần Quốc Vinh', 'Giao diện website tìm trọ Đà Nẵng rất trực quan và hữu ích cho sinh viên!'),
+('24CNTT2001', 'TS. Nguyễn Trần Quốc Vinh', 'Giao diện website tìm trọ Đà Nẵng rất trực quan và hữu ích cho sinh viên!'),
 ('24CNTT2001', 'Nguyễn Thị Lan', 'Trang giới thiệu cá nhân đẹp và đầy đủ chức năng PHP + MySQL.');

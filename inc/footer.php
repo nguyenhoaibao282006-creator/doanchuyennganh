@@ -36,7 +36,7 @@ $goc ??= '';
         <p class="chu-nho"><strong>Đề tài:</strong> Website Tìm kiếm &amp; Đặt lịch Phòng trọ Đà Nẵng</p>
         <p class="chu-nho"><strong>Trường:</strong> ĐH Sư Phạm – Đại học Đà Nẵng</p>
         <p class="chu-nho"><strong>Sinh viên:</strong> Nguyễn Hoài Bảo (Lớp 24CNTT2)</p>
-        <p class="chu-nho"><strong>GVHD:</strong> ThS. Nguyễn Trần Quốc Vinh</p>
+        <p class="chu-nho"><strong>GVHD:</strong> TS. Nguyễn Trần Quốc Vinh</p>
       </div>
 
       <div>

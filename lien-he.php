@@ -138,7 +138,7 @@ require __DIR__ . '/inc/header.php';
       <p class="mt-1"><strong>Trường Đại học Sư Phạm – Đại học Đà Nẵng</strong></p>
       <p class="chu-nho">Địa chỉ: 459 Tôn Đức Thắng, Q. Liên Chiểu, TP. Đà Nẵng</p>
       <p class="chu-nho">Sinh viên thực hiện: Nguyễn Hoài Bảo (Lớp 24CNTT2)</p>
-      <p class="chu-nho">Giảng viên hướng dẫn: ThS. Nguyễn Trần Quốc Vinh</p>
+      <p class="chu-nho">Giảng viên hướng dẫn: TS. Nguyễn Trần Quốc Vinh</p>
       <p class="chu-nho mt-1">Hotline hỗ trợ: <strong>0905 123 456</strong></p>
     </aside>
   </div>
