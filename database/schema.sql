@@ -219,3 +219,14 @@ CREATE TABLE bao_cao (
   FOREIGN KEY (phong_tro_id) REFERENCES phong_tro(id) ON DELETE CASCADE,
   FOREIGN KEY (nguoi_dung_id) REFERENCES nguoi_dung(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- 18. Mã đặt lại mật khẩu dùng 1 lần (hết hạn sau 15 phút, lưu bản băm SHA-256)
+CREATE TABLE dat_lai_mat_khau (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nguoi_dung_id  INT UNSIGNED NOT NULL,
+  ma_hash        CHAR(64) NOT NULL UNIQUE,
+  het_han        DATETIME NOT NULL,
+  da_dung        TINYINT(1) NOT NULL DEFAULT 0,
+  ngay_tao       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (nguoi_dung_id) REFERENCES nguoi_dung(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

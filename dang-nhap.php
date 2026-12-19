@@ -51,8 +51,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$tbOk  = $_SESSION['flash'] ?? '';
 $tbLoi = $_SESSION['flash_loi'] ?? '';
-unset($_SESSION['flash_loi']);
+unset($_SESSION['flash'], $_SESSION['flash_loi']);
 
 $tieuDe = 'Đăng nhập';
 $trang  = '';
@@ -64,6 +65,9 @@ require __DIR__ . '/inc/header.php';
     <h1>Đăng nhập hệ thống</h1>
     <p class="chu-nho mb-2">Tài khoản thử (mật khẩu <code>matkhau123</code>): <strong>admin@ued.vn</strong> (Quản trị), <strong>nguyenhoaibao@gmail.com</strong> (Chủ trọ) hoặc <strong>an@ued.vn</strong> / <strong>lan@ued.vn</strong> (Sinh viên).</p>
 
+    <?php if ($tbOk): ?>
+      <div class="thong-bao thong-bao--ok" aria-live="polite"><?= e($tbOk) ?></div>
+    <?php endif; ?>
     <?php if ($loi || $tbLoi): ?>
       <div class="thong-bao thong-bao--loi" aria-live="polite"><?= e($loi ?: $tbLoi) ?></div>
     <?php endif; ?>
@@ -81,8 +85,11 @@ require __DIR__ . '/inc/header.php';
         <input class="o-nhap" type="password" id="mat_khau" name="mat_khau" required>
       </div>
 
-      <button type="submit" class="nut nut--chinh">Đăng nhập</button>
-      <a class="nut nut--vien" href="dang-ky.php">Chưa có tài khoản? Đăng ký</a>
+      <div class="flex-hang">
+        <button type="submit" class="nut nut--chinh">Đăng nhập</button>
+        <a class="nut nut--vien" href="dang-ky.php">Chưa có tài khoản? Đăng ký</a>
+        <a class="chu-xanh chu-nho" href="quen-mat-khau.php"><strong>Quên mật khẩu?</strong></a>
+      </div>
     </form>
   </div>
 </section>
