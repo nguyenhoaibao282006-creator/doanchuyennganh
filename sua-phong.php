@@ -231,7 +231,7 @@ require __DIR__ . '/inc/header.php';
       <div class="luoi-2">
         <div class="nhom-o">
           <label for="tien_coc">Tiền cọc giữ phòng (VNĐ)</label>
-          <input class="o-nhap" type="number" id="tien_coc" name="tien_coc" value="<?= e($f['tien_coc'] ?? 1000000) ?>">
+          <input class="o-nhap" type="number" id="tien_coc" name="tien_coc" value="<?= e($f['tien_coc'] ?? 500000) ?>">
           <?php if (isset($loi['tien_coc'])): ?><span class="loi-o"><?= e($loi['tien_coc']) ?></span><?php endif; ?>
         </div>
         <div class="nhom-o">

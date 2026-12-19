@@ -14,9 +14,9 @@ $laChuTro  = $nd['vai_tro'] === 'chu_tro';
 $coTheDuyet = coQuyen('xu_ly_dat_coc', $nd);
 
 $trangThaiCoc = [
-    'cho_thanh_toan'  => ['Chờ thanh toán QR', 'nhan--cam'],
-    'da_chuyen_khoan' => ['✓ Đặt cọc thành công (chờ chủ trọ đối soát)', 'nhan--xanh'],
-    'da_xac_nhan'     => ['✓ Đặt cọc thành công', 'nhan--xanh'],
+    'cho_thanh_toan'  => ['Chờ sinh viên chuyển khoản', 'nhan--cam'],
+    'da_chuyen_khoan' => ['⏳ Chờ chủ trọ xác nhận đã nhận tiền', 'nhan--xac-thuc'],
+    'da_xac_nhan'     => ['✓ Đã cọc thành công', 'nhan--xanh'],
     'da_huy'          => ['Đã hủy', 'nhan--do'],
 ];
 
@@ -107,27 +107,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->beginTransaction();
             try {
                 $pdo->prepare('UPDATE dat_coc SET trang_thai = ? WHERE id = ?')->execute([$ttMoi, $cid]);
-                if (($ttMoi === 'da_chuyen_khoan' && $gd['trang_thai'] === 'cho_thanh_toan')
-                    || ($ttMoi === 'da_xac_nhan' && $gd['trang_thai'] === 'cho_thanh_toan')) {
-                    // Trừ 1 phòng trống; chỉ chuyển nhãn sang 'da_coc' khi hết phòng trống còn lại
+                // Chỉ khi Chủ trọ / Admin xác nhận đã nhận tiền mới trừ phòng & hoàn tất đặt cọc
+                if ($ttMoi === 'da_xac_nhan' && $gd['trang_thai'] !== 'da_xac_nhan') {
                     $pdo->prepare(
                         "UPDATE phong_tro
                          SET so_luong_trong = IF(so_luong_trong > 0, so_luong_trong - 1, 0),
                              tinh_trang_thue = IF(so_luong_trong <= 1, 'da_coc', 'con_trong')
                          WHERE id = ?"
                     )->execute([$gd['phong_tro_id']]);
-                } elseif ($ttMoi === 'da_huy' && $gd['trang_thai'] === 'da_chuyen_khoan') {
-                    $pdo->prepare(
-                        "UPDATE phong_tro
-                         SET so_luong_trong = so_luong_trong + 1,
-                             tinh_trang_thue = 'con_trong'
-                         WHERE id = ?"
-                    )->execute([$gd['phong_tro_id']]);
                 }
                 $pdo->commit();
-                $_SESSION['flash'] = in_array($ttMoi, ['da_chuyen_khoan', 'da_xac_nhan'], true)
-                    ? '🎉 Đặt cọc thành công! Phòng đã được giữ cho bạn.'
-                    : 'Đã hủy giao dịch đặt cọc.';
+                $_SESSION['flash'] = match ($ttMoi) {
+                    'da_chuyen_khoan' => 'Đã gửi thông báo chuyển khoản! Hệ thống sẽ hiển thị "Đã cọc thành công" ngay sau khi chủ trọ kiểm tra và xác nhận đã nhận tiền.',
+                    'da_xac_nhan'     => '🎉 Đã xác nhận nhận tiền — giao dịch chuyển sang Đã cọc thành công!',
+                    default           => 'Đã hủy giao dịch đặt cọc.',
+                };
             } catch (Throwable $e) {
                 $pdo->rollBack();
                 throw $e;
@@ -252,11 +246,17 @@ require __DIR__ . '/inc/header.php';
         </div>
 
         <div class="hop" style="text-align:center">
-          <?php if (in_array($chiTiet['trang_thai'], ['da_chuyen_khoan', 'da_xac_nhan'], true)): ?>
+          <?php if ($chiTiet['trang_thai'] === 'da_xac_nhan'): ?>
             <div class="thong-bao thong-bao--ok mt-2">
-              <h3 class="chu-xanh">🎉 ĐẶT CỌC THÀNH CÔNG</h3>
-              <p class="mt-1">Giao dịch <strong><?= e($chiTiet['ma_giao_dich']) ?></strong> với số tiền <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong> đã được ghi nhận.</p>
-              <p class="chu-nho mt-1">Phòng trọ đã chuyển sang trạng thái <strong>Đã đặt cọc</strong> để giữ chỗ cho bạn.</p>
+              <h3 class="chu-xanh">🎉 ĐÃ CỌC THÀNH CÔNG</h3>
+              <p class="mt-1">Chủ trọ đã xác nhận nhận đủ <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong> cho mã giao dịch <strong><?= e($chiTiet['ma_giao_dich']) ?></strong>.</p>
+              <p class="chu-nho mt-1">Phòng trọ đã chính thức được giữ cho bạn!</p>
+            </div>
+          <?php elseif ($chiTiet['trang_thai'] === 'da_chuyen_khoan'): ?>
+            <div class="hop mt-2" style="background-color:var(--mau-cam-nen);border-color:#fed7aa">
+              <h3>⏳ Đang chờ chủ trọ xác nhận đã nhận tiền</h3>
+              <p class="chu-nho mt-1">Bạn đã báo chuyển khoản <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong> (mã <strong><?= e($chiTiet['ma_giao_dich']) ?></strong>).</p>
+              <p class="chu-nho mt-1">Ngay khi chủ trọ kiểm tra tài khoản MB Bank <strong>0901150871</strong> nhận được tiền và bấm xác nhận, trạng thái sẽ tự động chuyển thành <strong>Đã cọc thành công</strong>.</p>
             </div>
           <?php elseif ($chiTiet['trang_thai'] === 'da_huy'): ?>
             <div class="thong-bao thong-bao--loi mt-2">

@@ -24,7 +24,7 @@ function kiemTraPhong(array $vao, array $idDanhMuc, array $idQuan): array
     $du = [
         'tieu_de'         => trim(chuoi($vao['tieu_de'] ?? '')),
         'gia'             => filter_var($vao['gia'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 100000, 'max_range' => 500000000]]),
-        'tien_coc'        => filter_var($vao['tien_coc'] ?? 1000000, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 500000000]]),
+        'tien_coc'        => filter_var($vao['tien_coc'] ?? 500000, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 500000000]]),
         'dien_tich'       => filter_var($vao['dien_tich'] ?? '', FILTER_VALIDATE_FLOAT, ['options' => ['min_range' => 5, 'max_range' => 500]]),
         'dia_chi'         => trim(chuoi($vao['dia_chi'] ?? '')),
         'vi_do'           => $viDoRaw === '' ? null : filter_var($viDoRaw, FILTER_VALIDATE_FLOAT, ['options' => ['min_range' => 8, 'max_range' => 24]]),

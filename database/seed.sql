@@ -111,7 +111,7 @@ UPDATE phong_tro SET
   kinh_do = CASE quan_huyen_id
     WHEN 1 THEN 108.1550 WHEN 2 THEN 108.2150 WHEN 3 THEN 108.1880
     WHEN 4 THEN 108.2440 WHEN 5 THEN 108.2090 ELSE 108.2360 END + ((CAST(id AS SIGNED) % 5) - 2) * 0.0031,
-  tien_coc = IF(gia >= 2500000, gia, ROUND(gia * 0.5 / 100000) * 100000),
+  tien_coc = 500000,
   phi_wifi = IF(id % 3 = 0, 50000, 0),
   phi_rac = 20000,
   phi_gui_xe = IF(id % 4 = 0, 100000, 0),

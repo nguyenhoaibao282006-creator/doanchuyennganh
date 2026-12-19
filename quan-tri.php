@@ -155,7 +155,7 @@ $stCoc->execute($laAdmin ? [] : [$nd['id']]);
 $dsDatCoc = $stCoc->fetchAll();
 
 $tongTienCocDaXacNhan = array_sum(array_map(
-    fn($c) => in_array($c['trang_thai'], ['da_chuyen_khoan', 'da_xac_nhan'], true) ? (int) $c['so_tien'] : 0,
+    fn($c) => $c['trang_thai'] === 'da_xac_nhan' ? (int) $c['so_tien'] : 0,
     $dsDatCoc
 ));
 
@@ -222,9 +222,9 @@ $nhanLichHen = [
     'da_huy'        => ['Đã hủy', 'nhan--do'],
 ];
 $nhanDatCoc = [
-    'cho_thanh_toan'  => ['Chờ thanh toán', 'nhan--cam'],
-    'da_chuyen_khoan' => ['✓ Đặt cọc thành công (chờ đối soát)', 'nhan--xanh'],
-    'da_xac_nhan'     => ['✓ Đặt cọc thành công', 'nhan--xanh'],
+    'cho_thanh_toan'  => ['Chờ sinh viên CK', 'nhan--cam'],
+    'da_chuyen_khoan' => ['⏳ Chờ xác nhận nhận tiền', 'nhan--xac-thuc'],
+    'da_xac_nhan'     => ['✓ Đã cọc thành công', 'nhan--xanh'],
     'da_huy'          => ['Đã hủy', 'nhan--do'],
 ];
 
@@ -515,7 +515,7 @@ require __DIR__ . '/inc/header.php';
                       <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
                       <input type="hidden" name="trang_thai" value="da_xac_nhan">
                       <input type="hidden" name="quay_ve" value="quan-tri">
-                      <button type="submit" class="nut nut--chinh nut--nho">✓ Xác nhận cọc</button>
+                      <button type="submit" class="nut nut--chinh nut--nho">✓ Đã nhận tiền cọc</button>
                     </form>
                   <?php endif; ?>
                 </div>

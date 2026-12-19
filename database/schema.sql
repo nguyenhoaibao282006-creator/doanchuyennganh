@@ -50,7 +50,7 @@ CREATE TABLE phong_tro (
   nguoi_dung_id   INT UNSIGNED NULL,
   tieu_de         VARCHAR(200) NOT NULL,
   gia             INT UNSIGNED NOT NULL CHECK (gia >= 100000),
-  tien_coc        INT UNSIGNED NOT NULL DEFAULT 1000000,
+  tien_coc        INT UNSIGNED NOT NULL DEFAULT 500000,
   dien_tich       DECIMAL(5,1) NOT NULL CHECK (dien_tich >= 5),
   dia_chi         VARCHAR(255) NOT NULL,
   vi_do           DECIMAL(10,7) NULL,

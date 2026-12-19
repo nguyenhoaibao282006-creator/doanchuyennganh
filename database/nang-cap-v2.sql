@@ -8,7 +8,7 @@ ALTER TABLE truong_dh
   ADD COLUMN kinh_do DECIMAL(10,7) NULL;
 
 ALTER TABLE phong_tro
-  ADD COLUMN tien_coc INT UNSIGNED NOT NULL DEFAULT 1000000 AFTER gia,
+  ADD COLUMN tien_coc INT UNSIGNED NOT NULL DEFAULT 500000 AFTER gia,
   ADD COLUMN vi_do DECIMAL(10,7) NULL AFTER dia_chi,
   ADD COLUMN kinh_do DECIMAL(10,7) NULL AFTER vi_do,
   ADD COLUMN phi_wifi INT UNSIGNED NOT NULL DEFAULT 0 AFTER gia_nuoc,
@@ -62,7 +62,7 @@ UPDATE phong_tro SET
   kinh_do = COALESCE(kinh_do, CASE quan_huyen_id
     WHEN 1 THEN 108.1550 WHEN 2 THEN 108.2150 WHEN 3 THEN 108.1880
     WHEN 4 THEN 108.2440 WHEN 5 THEN 108.2090 ELSE 108.2360 END + ((CAST(id AS SIGNED) % 5) - 2) * 0.0031),
-  tien_coc = IF(gia >= 2500000, gia, ROUND(gia * 0.5 / 100000) * 100000),
+  tien_coc = 500000,
   phi_wifi = IF(id % 3 = 0, 50000, 0),
   phi_rac = 20000,
   phi_gui_xe = IF(id % 4 = 0, 100000, 0),
