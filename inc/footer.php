@@ -32,7 +32,7 @@ $goc ??= '';
       </div>
 
       <div>
-        <h2 class="chan-trang__tieu-de">Đồ án Môn học</h2>
+        <h2 class="chan-trang__tieu-de">Đồ án Chuyên ngành</h2>
         <p class="chu-nho"><strong>Đề tài:</strong> Website Tìm kiếm &amp; Đặt lịch Phòng trọ Đà Nẵng</p>
         <p class="chu-nho"><strong>Trường:</strong> ĐH Sư Phạm – Đại học Đà Nẵng</p>
         <p class="chu-nho"><strong>Sinh viên:</strong> Nguyễn Hoài Bảo (Lớp 24CNTT2)</p>
@@ -50,7 +50,7 @@ $goc ??= '';
     </div>
 
     <div class="chan-trang__ban-quyen">
-      <span>© 2026 Trọ Sinh Viên Đà Nẵng — Nguyễn Hoài Bảo (Khoa Toán – Tin, ĐH Sư Phạm ĐN)</span>
+      <span>© 2026 Trọ Sinh Viên Đà Nẵng — Nguyễn Hoài Bảo (Khoa Tin học, ĐH Sư Phạm ĐN)</span>
       <span>PHP 8.3 &amp; MySQL PDO • Bảo mật CSRF / CSP / HttpOnly</span>
     </div>
   </div>

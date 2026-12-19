@@ -34,6 +34,7 @@ if (!headers_sent()) {
         . "object-src 'none'; base-uri 'self'; "
         . "form-action 'self'; frame-ancestors 'none'"
     );
+    header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header_remove('X-Powered-By');

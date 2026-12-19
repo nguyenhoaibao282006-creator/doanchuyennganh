@@ -100,7 +100,7 @@ require __DIR__ . '/../../inc/header.php';
     <article class="hop">
       <span class="nhan nhan--xanh">MSSV: <?= e(MSSV) ?> • Lớp 24CNTT2</span>
       <h1 class="mt-2">Nguyễn Hoài Bảo</h1>
-      <p class="chu-nho">Sinh viên Khoa Toán – Tin / CNTT, Trường Đại học Sư Phạm – Đại học Đà Nẵng.</p>
+      <p class="chu-nho">Sinh viên Khoa Tin học, Trường Đại học Sư Phạm – Đại học Đà Nẵng.</p>
       <p class="mt-1">
         Email: <strong id="email-bao">hoaibao.24cntt2@ued.udn.vn</strong>
         <button type="button" class="nut nut--vien nut--nho" id="nut-copy-email">📋 Sao chép email</button>
