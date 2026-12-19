@@ -176,8 +176,11 @@ $tbOk  = $_SESSION['flash'] ?? '';
 $tbLoi = $_SESSION['flash_loi'] ?? '';
 unset($_SESSION['flash'], $_SESSION['flash_loi']);
 
-$tieuDe = 'Đặt cọc giữ phòng trực tuyến';
-$trang  = '';
+$tieuDe  = 'Đặt cọc giữ phòng trực tuyến';
+$trang   = '';
+$jsTrang = ($chiTiet && in_array($chiTiet['trang_thai'], ['cho_thanh_toan', 'da_chuyen_khoan'], true))
+    ? ['js/dat-coc.js']
+    : [];
 require __DIR__ . '/inc/header.php';
 ?>
 
@@ -248,34 +251,37 @@ require __DIR__ . '/inc/header.php';
         <div class="hop" style="text-align:center">
           <?php if ($chiTiet['trang_thai'] === 'da_xac_nhan'): ?>
             <div class="thong-bao thong-bao--ok mt-2">
-              <h3 class="chu-xanh">🎉 ĐÃ CỌC THÀNH CÔNG</h3>
-              <p class="mt-1">Chủ trọ đã xác nhận nhận đủ <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong> cho mã giao dịch <strong><?= e($chiTiet['ma_giao_dich']) ?></strong>.</p>
+              <h3 class="chu-xanh">🎉 ĐÃ CHUYỂN KHOẢN &amp; ĐẶT CỌC THÀNH CÔNG</h3>
+              <p class="mt-1">Hệ thống đã xác nhận nhận đủ <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong> cho mã giao dịch <strong><?= e($chiTiet['ma_giao_dich']) ?></strong>.</p>
               <p class="chu-nho mt-1">Phòng trọ đã chính thức được giữ cho bạn!</p>
             </div>
           <?php elseif ($chiTiet['trang_thai'] === 'da_chuyen_khoan'): ?>
-            <div class="hop mt-2" style="background-color:var(--mau-cam-nen);border-color:#fed7aa">
-              <h3>⏳ Đang chờ chủ trọ xác nhận đã nhận tiền</h3>
-              <p class="chu-nho mt-1">Bạn đã báo chuyển khoản <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong> (mã <strong><?= e($chiTiet['ma_giao_dich']) ?></strong>).</p>
-              <p class="chu-nho mt-1">Ngay khi chủ trọ kiểm tra tài khoản MB Bank <strong>0901150871</strong> nhận được tiền và bấm xác nhận, trạng thái sẽ tự động chuyển thành <strong>Đã cọc thành công</strong>.</p>
+            <div class="hop mt-2" id="theo-doi-thanh-toan" data-coc-id="<?= (int) $chiTiet['id'] ?>" style="background-color:var(--mau-cam-nen);border-color:#fed7aa">
+              <h3>⏳ Đang tự động đối soát chuyển khoản...</h3>
+              <p class="chu-nho mt-1">Trang đang tự động kiểm tra giao dịch <strong><?= e($chiTiet['ma_giao_dich']) ?></strong> (<strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong>) vào MB Bank <strong>0901150871</strong> mỗi 3 giây.</p>
+              <p class="chu-nho mt-1">Ngay khi tiền về tài khoản (hoặc chủ trọ xác nhận), màn hình sẽ tự động chuyển thành <strong>Đã chuyển khoản &amp; Đặt cọc thành công</strong>!</p>
             </div>
           <?php elseif ($chiTiet['trang_thai'] === 'da_huy'): ?>
             <div class="thong-bao thong-bao--loi mt-2">
               <h3>Giao dịch đã bị hủy</h3>
             </div>
           <?php else: ?>
-            <h3>Quét mã QR để đặt cọc</h3>
-            <?php if ($chiTiet['phuong_thuc'] === 'vietqr'): ?>
-              <img src="<?= e($urlQr) ?>" alt="Mã VietQR MB Bank 0901150871" style="max-width:260px;margin:0.75rem auto;border-radius:0.75rem">
-              <p class="chu-nho">Ngân hàng: <strong>MB Bank</strong> • STK: <strong>0901150871</strong></p>
-              <p class="chu-nho">Chủ TK: <strong>NGUYEN HOAI BAO</strong></p>
-              <p class="chu-nho">Nội dung CK: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
-            <?php else: ?>
-              <p class="mt-2">Chuyển khoản Ví <strong>MoMo</strong> tới số:</p>
-              <p class="the-phong__gia">0901 150 871</p>
-              <p class="chu-nho">Chủ tài khoản: <strong>Nguyễn Hoài Bảo</strong></p>
-              <p class="chu-nho">Số tiền: <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong></p>
-              <p class="chu-nho">Lời nhắn: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
-            <?php endif; ?>
+            <div id="theo-doi-thanh-toan" data-coc-id="<?= (int) $chiTiet['id'] ?>">
+              <h3>Quét mã QR để đặt cọc</h3>
+              <?php if ($chiTiet['phuong_thuc'] === 'vietqr'): ?>
+                <img src="<?= e($urlQr) ?>" alt="Mã VietQR MB Bank 0901150871" style="max-width:260px;margin:0.75rem auto;border-radius:0.75rem">
+                <p class="chu-nho">Ngân hàng: <strong>MB Bank</strong> • STK: <strong>0901150871</strong></p>
+                <p class="chu-nho">Chủ TK: <strong>NGUYEN HOAI BAO</strong></p>
+                <p class="chu-nho">Nội dung CK: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
+              <?php else: ?>
+                <p class="mt-2">Chuyển khoản Ví <strong>MoMo</strong> tới số:</p>
+                <p class="the-phong__gia">0901 150 871</p>
+                <p class="chu-nho">Chủ tài khoản: <strong>Nguyễn Hoài Bảo</strong></p>
+                <p class="chu-nho">Số tiền: <strong><?= number_format((int) $chiTiet['so_tien'], 0, ',', '.') ?> đ</strong></p>
+                <p class="chu-nho">Lời nhắn: <strong><?= e($chiTiet['ma_giao_dich']) ?></strong></p>
+              <?php endif; ?>
+              <p class="chu-xanh chu-nho mt-1">🔄 Đang chờ thanh toán — hệ thống tự động cập nhật ngay khi tiền vào tài khoản...</p>
+            </div>
           <?php endif; ?>
         </div>
       </div>
