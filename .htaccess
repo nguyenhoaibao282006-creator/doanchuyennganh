@@ -8,6 +8,10 @@ RedirectMatch 404 /\.(?!well-known/)
 # Thư mục nội bộ của dự án
 RedirectMatch 404 /(inc|src|vendor|database|logs|storage|tests)(/|$)
 
+# Trang báo lỗi tùy chỉnh (hiển thị giao diện website thay vì trang mặc định của Apache)
+ErrorDocument 404 /404.php
+ErrorDocument 403 /403.php
+
 # Tệp SQL, log, sao lưu, cấu hình Composer
 <FilesMatch "\.(sql|log|bak|ini|lock|http)$|^composer\.json$">
     Require all denied

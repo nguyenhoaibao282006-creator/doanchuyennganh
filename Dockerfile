@@ -8,8 +8,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && echo 'variables_order = "EGPCS"' > /usr/local/etc/php/conf.d/env.ini \
     && rm -rf /var/lib/apt/lists/*
 
-# Cho phép .htaccess hoạt động trong /var/www/html
-RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
+# Cho phép .htaccess hoạt động trong /var/www/html và ẩn phiên bản Apache
+RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
+    && printf "ServerTokens Prod\nServerSignature Off\n" > /etc/apache2/conf-enabled/security-custom.conf
 
 # Cài Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
