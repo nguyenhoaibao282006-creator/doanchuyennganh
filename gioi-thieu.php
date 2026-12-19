@@ -46,7 +46,7 @@ require __DIR__ . '/inc/header.php';
 </section>
 
 <!-- Số liệu thật -->
-<section class="bao khoang-muc">
+<div class="bao khoang-muc">
   <div class="luoi-so-lieu">
     <div class="hop so-lieu">
       <span class="so-lieu__so"><?= (int) $soLieu['so_tin'] ?></span>
@@ -69,7 +69,7 @@ require __DIR__ . '/inc/header.php';
       <span class="chu-nho">giá thuê thấp nhất / tháng</span>
     </div>
   </div>
-</section>
+</div>
 
 <!-- Điểm nổi bật -->
 <section class="bao khoang-muc">
@@ -122,30 +122,30 @@ require __DIR__ . '/inc/header.php';
     </div>
   </div>
   <div class="luoi-3">
-    <article class="hop">
-      <span class="nhan nhan--xanh">Sinh viên</span>
+    <div class="hop">
+      <h3 class="mt-0"><span class="nhan nhan--xanh">Sinh viên</span></h3>
       <ul class="ds-gach mt-2">
         <li>Tìm, lọc phòng theo quận, loại phòng, mức giá</li>
         <li>Lưu phòng yêu thích, xem lại phòng đã xem</li>
         <li>Gửi lịch hẹn xem phòng, tự hủy khi đổi ý</li>
       </ul>
-    </article>
-    <article class="hop">
-      <span class="nhan nhan--cam">Chủ trọ</span>
+    </div>
+    <div class="hop">
+      <h3 class="mt-0"><span class="nhan nhan--cam">Chủ trọ</span></h3>
       <ul class="ds-gach mt-2">
         <li>Đăng tin, sửa, xóa phòng của mình</li>
         <li>Nhận lịch hẹn của sinh viên vào phòng mình</li>
         <li>Xác nhận, hoàn thành hoặc hủy lịch hẹn</li>
       </ul>
-    </article>
-    <article class="hop">
-      <span class="nhan nhan--toi">Quản trị viên</span>
+    </div>
+    <div class="hop">
+      <h3 class="mt-0"><span class="nhan nhan--toi">Quản trị viên</span></h3>
       <ul class="ds-gach mt-2">
         <li>Quản lý toàn bộ tin đăng và lịch hẹn</li>
         <li>Tiếp nhận liên hệ, phản ánh từ người dùng</li>
         <li>Giữ cho nền tảng an toàn, không tin rác</li>
       </ul>
-    </article>
+    </div>
   </div>
 </section>
 

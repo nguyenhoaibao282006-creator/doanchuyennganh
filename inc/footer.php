@@ -22,7 +22,7 @@ $goc ??= '';
       </div>
 
       <div>
-        <h3 class="chan-trang__tieu-de">Khu vực phổ biến</h3>
+        <h2 class="chan-trang__tieu-de">Khu vực phổ biến</h2>
         <ul>
           <li><a href="<?= e($goc) ?>danh-sach.php?qh=1">Quận Liên Chiểu (ĐH Sư Phạm, Bách Khoa)</a></li>
           <li class="mt-1"><a href="<?= e($goc) ?>danh-sach.php?qh=4">Quận Ngũ Hành Sơn (ĐH Kinh Tế, VKU)</a></li>
@@ -32,7 +32,7 @@ $goc ??= '';
       </div>
 
       <div>
-        <h3 class="chan-trang__tieu-de">Đồ án Môn học</h3>
+        <h2 class="chan-trang__tieu-de">Đồ án Môn học</h2>
         <p class="chu-nho"><strong>Đề tài:</strong> Website Tìm kiếm &amp; Đặt lịch Phòng trọ Đà Nẵng</p>
         <p class="chu-nho"><strong>Trường:</strong> ĐH Sư Phạm – Đại học Đà Nẵng</p>
         <p class="chu-nho"><strong>Sinh viên:</strong> Nguyễn Hoài Bảo (Lớp 24CNTT2)</p>
@@ -40,7 +40,7 @@ $goc ??= '';
       </div>
 
       <div>
-        <h3 class="chan-trang__tieu-de">Liên kết nhanh</h3>
+        <h2 class="chan-trang__tieu-de">Liên kết nhanh</h2>
         <ul>
           <li><a href="<?= e($goc) ?>danh-sach.php">Tìm phòng trọ</a></li>
           <li class="mt-1"><a href="<?= e($goc) ?>gioi-thieu.php">Giới thiệu về website</a></li>

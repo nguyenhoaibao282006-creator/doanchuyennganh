@@ -160,7 +160,7 @@ $jsTrang   = $dungBanDo ? ['js/dat-lich.js', 'js/ban-do.js'] : ['js/dat-lich.js'
 require __DIR__ . '/inc/header.php';
 ?>
 
-<section class="bao khoang-muc">
+<div class="bao khoang-muc">
   <p class="mb-2">
     <a class="nut nut--vien nut--nho" href="danh-sach.php">← Quay lại danh sách phòng</a>
   </p>
@@ -177,7 +177,7 @@ require __DIR__ . '/inc/header.php';
   <?php endif; ?>
 
   <div class="luoi-2">
-    <article class="hop">
+    <div class="hop">
       <img class="the-phong__anh" id="anh-chinh-phong" src="<?= e($tatCaAnh[0]) ?>" alt="<?= e($p->tieuDe) ?>" width="800" height="500">
 
       <?php if (count($tatCaAnh) > 1): ?>
@@ -274,7 +274,7 @@ require __DIR__ . '/inc/header.php';
         <h2 class="mt-3">🗺️ Vị trí trên bản đồ Đà Nẵng</h2>
         <div id="ban-do-phong" class="ban-do mt-1" style="height:320px" data-ban-do="<?= e(json_encode($duLieuBanDo, JSON_UNESCAPED_UNICODE)) ?>"></div>
       <?php endif; ?>
-    </article>
+    </div>
 
     <aside class="hop">
       <p class="the-phong__gia"><?= e(vnd($p->gia)) ?> <span>/tháng</span></p>
@@ -468,6 +468,6 @@ require __DIR__ . '/inc/header.php';
       </div>
     </div>
   <?php endif; ?>
-</section>
+</div>
 
 <?php require __DIR__ . '/inc/footer.php'; ?>

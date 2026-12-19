@@ -38,7 +38,7 @@ $menu = [
 <body class="trang">
 <header class="dau-trang">
   <div class="bao dau-trang__noi-dung">
-    <a class="logo" href="<?= e($goc) ?>index.php" aria-label="Về trang chủ Trọ Sinh Viên Đà Nẵng">
+    <a class="logo" href="<?= e($goc) ?>index.php" title="Về trang chủ Trọ Sinh Viên Đà Nẵng">
       <img class="logo__icon" src="<?= e($goc) ?>favicon.svg" alt="" width="40" height="40">
       <span>
         <span class="logo__ten">Trọ <span>Sinh Viên</span></span>

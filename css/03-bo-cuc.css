@@ -99,6 +99,7 @@
   .hero__anh-khung {
     display: block;
     position: relative;
+    width: 100%;
     max-width: 430px;
     margin-left: auto;
     border-radius: 2.25rem;

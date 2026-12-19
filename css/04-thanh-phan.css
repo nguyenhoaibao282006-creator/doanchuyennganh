@@ -136,7 +136,7 @@
 }
 
 .nut--chinh:hover {
-  background-color: #047857;
+  background-color: #065f46;
 }
 
 .nut--cam {
@@ -145,7 +145,7 @@
 }
 
 .nut--cam:hover {
-  background-color: #c2410c;
+  background-color: #9a3412;
 }
 
 .nut--tim {
@@ -545,6 +545,15 @@
 
 .chan-trang .logo__ten {
   color: #ffffff;
+}
+
+.chan-trang .logo__ten span {
+  color: #34d399;
+}
+
+.chan-trang .logo__phu,
+.chan-trang .chu-nho {
+  color: #cbd5e1;
 }
 
 .chan-trang__tieu-de {
